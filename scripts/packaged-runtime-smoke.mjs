@@ -29,7 +29,9 @@ await access(executable);
 await access(join(serverRoot, 'server.js'));
 const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
 function run(command, args, options = {}) {
-  const result = spawnSync(command, args, { stdio: 'inherit', env, timeout: 180000, ...options });
+  console.log('CHECK packaged subprocess:', command, args[0]);
+  // SIGTERM can be handled/ignored by Electron; a deadline must actually terminate a hung probe.
+  const result = spawnSync(command, args, { stdio: 'inherit', env, timeout: 180000, killSignal: 'SIGKILL', ...options });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, `Packaged runtime check failed (${result.signal || result.status})`);
   return result;
@@ -69,7 +71,16 @@ run(process.execPath, ['scripts/local-production-smoke.mjs', '--executable', exe
 // Launch the packaged GUI against isolated data. This does not simulate OS install wizards or permission dialogs.
 const data = await mkdtemp(join(process.cwd(), '.data-packaged-gui-'));
 const guiOrigin = 'http://127.0.0.1:3091';
-let application, guiLog = '';
+let application, guiDeadline, guiLog = '';
+function forceGuiQuit() {
+  const child = application?.process();
+  if (!child?.pid) return;
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { timeout: 10000 });
+  else {
+    spawnSync('pkill', ['-KILL', '-P', String(child.pid)], { timeout: 10000 });
+    child.kill('SIGKILL');
+  }
+}
 try {
   const guiEnv = { ...process.env, OPENMAN_APP_DATA: join(data, 'app'), OPENMAN_WORKSPACE: join(data, 'workspace'),
     XDG_CONFIG_HOME: join(data, 'config'), OPENMAN_APP_PORT: '3091', OPENMAN_AGENT_PORT: '18652', OPENMAN_WS_PORT: '18653',
@@ -78,6 +89,11 @@ try {
   delete guiEnv.OPENMAN_DESKTOP_DEV;
   application = await _electron.launch({ executablePath: executable, env: guiEnv,
     args: process.platform === 'linux' ? ['--no-sandbox'] : [], timeout: 180000 });
+  guiDeadline = setTimeout(() => {
+    console.error('Packaged GUI acceptance exceeded five minutes', guiLog);
+    forceGuiQuit();
+  }, 300000);
+  console.log('CHECK packaged GUI launch completed');
   for (const stream of [application.process().stdout, application.process().stderr]) {
     stream?.on('data', chunk => { guiLog = (guiLog + chunk.toString()).slice(-12000); });
   }
@@ -85,6 +101,7 @@ try {
   await page.waitForURL(guiOrigin + '/app', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => typeof window.desktop?.status === 'function');
   assert.equal(await application.evaluate(({ app }) => app.getPath('userData')), join(data, 'app'));
+  console.log('CHECK packaged GUI window and preload ready');
   const status = await page.evaluate(() => window.desktop.status());
   assert.equal(status.platform, process.platform);
   const loginSettings = process.platform === 'darwin' ? await application.evaluate(({ app }) => app.getLoginItemSettings()) : status;
@@ -105,7 +122,15 @@ try {
   console.error(guiLog);
   throw error;
 } finally {
-  if (application) await application.close();
+  clearTimeout(guiDeadline);
+  if (application) {
+    // Native login-item dialogs must not leave acceptance hanging indefinitely during failure cleanup.
+    const forceQuit = setTimeout(() => {
+      console.error('Packaged GUI did not quit within 20 seconds; forcing process-tree cleanup');
+      forceGuiQuit();
+    }, 20000);
+    try { await application.close(); } finally { clearTimeout(forceQuit); }
+  }
   // A clean quit must also stop the embedded backend, not leave it running under the runner account.
   const deadline = Date.now() + 15000;
   let stopped = false;

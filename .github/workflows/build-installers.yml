@@ -83,6 +83,7 @@ jobs:
           node scripts/ci-command.mjs hdiutil verify release/*-universal.dmg
           node scripts/ci-command.mjs sudo installer -allowUntrusted -pkg release/*-universal.pkg -target /
       - name: Installed runtime and GUI checks (macOS)
+        timeout-minutes: 15
         if: matrix.platform == 'mac'
         run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }} --installed
       - name: Packaged runtime and GUI checks (Windows)
