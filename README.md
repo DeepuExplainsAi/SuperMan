@@ -87,13 +87,13 @@ npm run dist:mac    # dmg, pkg, zip: universal
 npm run dist:all    # Dispatch the pushed GitHub Actions workflow using authenticated gh
 ```
 
-Use native OS/architecture builders for native dependencies. Windows ia32 native modules need an x86 toolchain; macOS universal packaging needs both architectures. No Electron binary is included in source control. Signing/notarization requires your distribution certificates; the workflow does not invent credentials or claim signed artifacts. Unsigned packages can trigger OS warnings.
+Use native OS/architecture builders for native dependencies. Windows ia32 native modules need an x86 toolchain; macOS universal packaging needs both architectures. No Electron binary is included in source control. CI ad-hoc signs Mac bundles and verifies their integrity, without distribution credentials. Developer ID signing/notarization and Windows distribution signing still require your certificates; these test builds can trigger OS trust warnings.
 
-`electron-builder.yml` contains icons, entitlements, wizard options and target definitions. `.github/workflows/build-installers.yml` verifies tests/build, then runs the platform matrix and uploads artifacts (14-day retention). Same-repository PRs also run the installer matrix; fork PRs run verification only. Manual runs and version tags remain supported. Packaged-runtime checks exercise the shipped Electron binary, native PTY, backend and GUI lifecycle on each builder, rather than assuming a successful archive build proves the app works. `dist:all` requires the workflow to exist on the pushed current branch. This workspace has not produced or installed those packages; inspect every matrix job and perform native acceptance tests before publishing a release.
+`electron-builder.yml` contains icons, entitlements, wizard options and target definitions. `.github/workflows/build-installers.yml` verifies tests/build, then runs the platform matrix and uploads artifacts (14-day retention). Same-repository PRs also run the installer matrix; fork PRs run verification only. Manual runs and version tags remain supported. Packaged-runtime checks exercise the shipped Electron binary, native PTY, backend and GUI lifecycle on each builder, rather than assuming a successful archive build proves the app works. `dist:all` requires the workflow to exist on the pushed current branch. [Run 46166692192](https://github.com/DeepuExplainsAi/SuperMan/actions/runs/46166692192) built all 18 configured format/architecture combinations and passed the packaged checks on all targets, including both Mac architectures. Mac acceptance installed the produced PKG on Intel and ZIP on Apple Silicon. [Download bundles and read the exact verification limits](docs/INSTALLER_VERIFICATION.md); Windows/Linux installer flows, reboot/login, OS permissions and live-provider acceptance remain before release.
 
 ## Verification
 
-Detailed evidence, platform gaps and the installer download blocker are recorded in [Local migration status](docs/LOCAL_MIGRATION_STATUS.md).
+Installer downloads and successful cross-platform CI evidence are recorded in [Installer verification](docs/INSTALLER_VERIFICATION.md). Broader feature coverage and remaining gaps are recorded in [Local migration status](docs/LOCAL_MIGRATION_STATUS.md).
 
 ```bash
 npm run typecheck
