@@ -72,8 +72,16 @@ jobs:
       - name: Packaged runtime and GUI checks (Linux)
         if: matrix.platform == 'linux'
         run: node scripts/ci-command.mjs xvfb-run -a node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }}
-      - name: Packaged runtime and GUI checks (Windows/macOS)
-        if: matrix.platform != 'linux'
+      - name: Verify DMG integrity and install the produced PKG
+        if: matrix.platform == 'mac'
+        run: |
+          node scripts/ci-command.mjs hdiutil verify release/*-universal.dmg
+          node scripts/ci-command.mjs sudo installer -allowUntrusted -pkg release/*-universal.pkg -target /
+      - name: Installed runtime and GUI checks (macOS)
+        if: matrix.platform == 'mac'
+        run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }} --installed
+      - name: Packaged runtime and GUI checks (Windows)
+        if: matrix.platform == 'win'
         run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         if: always() && steps.package.outcome == 'success'
@@ -109,7 +117,7 @@ jobs:
         with:
           name: installers-mac-universal
           path: release
-      - name: Extract the produced universal ZIP
-        run: mkdir -p release/mac-universal && ditto -x -k release/*-universal.zip release/mac-universal
+      - name: Install the produced universal ZIP in Applications
+        run: node scripts/ci-command.mjs sudo ditto -x -k release/*-universal.zip /Applications
       - name: Verify the universal app on Apple Silicon as well as its Intel builder
-        run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch arm64
+        run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch arm64 --installed

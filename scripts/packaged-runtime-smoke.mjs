@@ -8,14 +8,14 @@ import { randomBytes } from 'node:crypto';
 import { _electron } from 'playwright-core';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-const { values } = parseArgs({ options: { arch: { type: 'string' } } });
+const { values } = parseArgs({ options: { arch: { type: 'string' }, installed: { type: 'boolean', default: false } } });
 assert(['x64', 'arm64', 'ia32', 'universal'].includes(values.arch), 'Pass --arch x64|arm64|ia32|universal');
 const require = createRequire(import.meta.url);
 const { brand } = require('../build/electron/src/config/brand.js');
 let executable, serverRoot;
 if (process.platform === 'darwin') {
-  const root = resolve('release/mac-universal');
-  const apps = (await readdir(root)).filter(name => name.endsWith('.app'));
+  const root = values.installed ? '/Applications' : resolve('release/mac-universal');
+  const apps = (await readdir(root)).filter(name => values.installed ? name === brand.name + '.app' : name.endsWith('.app'));
   assert.equal(apps.length, 1, 'Expected one packaged macOS app');
   executable = join(root, apps[0], 'Contents', 'MacOS', brand.name);
   serverRoot = join(root, apps[0], 'Contents', 'Resources', 'server');
@@ -83,7 +83,8 @@ try {
   assert.equal(await application.evaluate(({ app }) => app.getPath('userData')), join(data, 'app'));
   const status = await page.evaluate(() => window.desktop.status());
   assert.equal(status.platform, process.platform);
-  assert.equal(status.autoStart, true, 'First launch must enable autostart');
+  const loginSettings = process.platform === 'darwin' ? await application.evaluate(({ app }) => app.getLoginItemSettings()) : status;
+  assert.equal(status.autoStart, true, 'First launch must enable autostart: ' + JSON.stringify(loginSettings));
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined', 'Renderer must not have Node access');
   assert.equal(await page.evaluate(() => window.desktop.setAutoStart(false)), false);
   assert.equal(await page.evaluate(() => window.desktop.setAutoStart(true)), true);
