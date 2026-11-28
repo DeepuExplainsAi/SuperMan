@@ -34,6 +34,10 @@ function run(command, args, options = {}) {
   assert.equal(result.status, 0, `Packaged runtime check failed (${result.signal || result.status})`);
   return result;
 }
+if (process.platform === 'darwin') {
+  run('codesign', ['--verify', '--deep', '--strict', '--verbose=2', resolve(executable, '../../..')]);
+  console.log('PASS macOS application bundle signature integrity (not Developer ID/notarization)');
+}
 const probe = run(executable, ['-p', 'JSON.stringify({arch:process.arch,electron:process.versions.electron})'], { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
 const runtime = JSON.parse(probe.stdout.trim());
 assert(runtime.electron, 'Must test the packaged Electron binary');

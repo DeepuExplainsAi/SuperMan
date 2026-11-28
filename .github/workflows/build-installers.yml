@@ -66,12 +66,17 @@ jobs:
         env:
           OPENMAN_LOCAL_MODE: '1'
       - id: package
-        run: node scripts/ci-command.mjs npx electron-builder --config electron-builder.yml --${{ matrix.platform }} ${{ matrix.targets }} --${{ matrix.arch }} --publish never
+        # Ad-hoc signing seals the modified macOS bundle; no signing secrets or Developer ID are used.
+        run: node scripts/ci-command.mjs npx electron-builder --config electron-builder.yml --${{ matrix.platform }} ${{ matrix.targets }} --${{ matrix.arch }} --publish never ${{ matrix.platform == 'mac' && '-c.mac.identity=-' || '' }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_FOR_PULL_REQUEST: ${{ matrix.platform == 'mac' && 'true' || 'false' }}
       - name: Packaged runtime and GUI checks (Linux)
         if: matrix.platform == 'linux'
         run: node scripts/ci-command.mjs xvfb-run -a node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }}
+      - name: Verify the produced macOS app signature
+        if: matrix.platform == 'mac'
+        run: node scripts/ci-command.mjs codesign --verify --deep --strict --verbose=2 release/mac-universal/*.app
       - name: Verify DMG integrity and install the produced PKG
         if: matrix.platform == 'mac'
         run: |
