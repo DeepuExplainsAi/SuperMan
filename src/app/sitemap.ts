@@ -10,9 +10,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const origin = brand.url;
   const marketing: { path: string; priority: number }[] = [
     { path: "/", priority: 1 },
-    { path: "/pricing", priority: 0.9 },
-    { path: "/features", priority: 0.8 },
-    { path: "/team", priority: 0.6 },
+    
+    
+    
     { path: "/terms", priority: 0.3 },
     { path: "/privacy", priority: 0.3 },
   ];

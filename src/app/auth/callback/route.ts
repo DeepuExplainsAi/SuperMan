@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/supabase/config";
 
 export function GET(request: NextRequest) {
-  const url = new URL("/signin", request.url);
+  const url = new URL("/app", request.url);
   const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   if (next !== "/app") url.searchParams.set("next", next);
   return NextResponse.redirect(url);

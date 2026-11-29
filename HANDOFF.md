@@ -13,7 +13,7 @@ Rules: no `export const dynamic|revalidate|fetchCache|runtime` (use `await conne
 ## Current part
 E. Remove Orgo/billing/marketing code - **WIP** (typecheck + lint clean at this commit).
 Done in E: marketing/pricing/team/signin pages, billing/orgo/admin/me-provision routes, upgrade modals, account tabs, session sign-in modules, `/app/admin`, `orgo.ai` hosts removed from CSP/badge/fallback URLs, `lib/orgo/user-client.ts` is now offline (throws 410 `cloud_removed`), `/api/me` is a static local user.
-Still to do in E: `lib/orgo/*` consumers (session/index.ts, provision, agent/server/{cloud,remote,terminal,workspace}), plans.ts users (setup-gate, costs, computers modals), `getModelKey` in `src/lib/agent/client.ts` + mode-picker, `/download` page real installer links, orgo scripts/tests (`scripts/{signin,auth-hardening,qa-*,...}`), offline-network-guard zero-request proof, isolate `/root` legacy code.
+Still to do in E: `lib/orgo/*` consumers (session/index.ts, provision, agent/server/{remote,terminal,workspace}), plans.ts users (costs, computers modals, docs), orgo scripts/tests (`scripts/{api,account-data,workspace,devbash,qa-*}`), offline-network-guard zero-request proof, `/download` real links (after Part G release), isolate `/root` legacy code. Note: `lib/supabase` + `db/*` are the local PGlite adapter API shape, not cloud; kept on purpose.
 
 ## Remaining parts
 F. Cross-OS CI verify matrix + docs/INSTALLER_VERIFICATION.md
