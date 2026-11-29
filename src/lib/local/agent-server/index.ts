@@ -126,7 +126,7 @@ export function loadModelConfig(): ModelConfig {
     }
   }
   const providers = [ ["anthropic", "ANTHROPIC_API_KEY", "claude-sonnet-4-6"], ["openai", "OPENAI_API_KEY", "gpt-4.1"], ["gemini", "GEMINI_API_KEY", "gemini-2.5-flash"], ["openrouter", "OPENROUTER_API_KEY", "openai/gpt-4.1"] ] as const;
-  for (const [provider, key, model] of providers) if (process.env[key]) return { provider, apiKey: process.env[key], model: process.env.OPENMAN_MODEL || model };
+  for (const [provider, key, model] of providers) if (process.env[key]) return { provider, apiKey: process.env[key], model: process.env.SUPERMAN_MODEL || model };
   return { provider: "none", model: "local" };
 }
 
@@ -229,7 +229,7 @@ async function runTool(call: ToolCall, run?: Run): Promise<ToolResult> {
         if (!run) throw new Error("This tool requires a task run");
         const { runAgentTool } = await import("@/lib/agent/server/agent-tools");
         const { DbStore } = await import("@/lib/store/db-store");
-        const result = await runAgentTool({ store: new DbStore("local-user"), taskId: run.sessionId.match(/^openman-([A-Za-z0-9]{22})-/)?.[1] || run.sessionId, askApproval: async (title, detail) => (await waitForControl(run, "approval", { title, description: detail, choices: ["once", "deny"] })) === "once" }, String(call.arguments.tool), (call.arguments.arguments ?? {}) as Record<string, unknown>);
+        const result = await runAgentTool({ store: new DbStore("local-user"), taskId: run.sessionId.match(/^superman-([A-Za-z0-9]{22})-/)?.[1] || run.sessionId, askApproval: async (title, detail) => (await waitForControl(run, "approval", { title, description: detail, choices: ["once", "deny"] })) === "once" }, String(call.arguments.tool), (call.arguments.arguments ?? {}) as Record<string, unknown>);
         return { ok: !result.error, output: result.text };
       }
       case "custom_api": {
@@ -474,7 +474,7 @@ export interface StartAgentServerOptions {
 
 export async function startAgentServer(opts: StartAgentServerOptions = {}): Promise<Server> {
   if (agentState.server) return agentState.server;
-  const port = opts.port ?? Number(process.env.OPENMAN_AGENT_PORT || "8642");
+  const port = opts.port ?? Number(process.env.SUPERMAN_AGENT_PORT || "8642");
   const host = opts.host ?? "127.0.0.1";
   mkdirSync(agentDataDir(), { recursive: true });
 

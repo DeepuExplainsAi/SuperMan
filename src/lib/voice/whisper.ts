@@ -92,7 +92,7 @@ os.execv(str(python),[str(python),'transcribe.py',*sys.argv[1:]])
   const py64 = Buffer.from(TRANSCRIBE_PY, "utf8").toString("base64").match(/.{1,76}/g)?.join("\n") ?? "";
   return `set -e
 export HOME="${process.env.HOME || "~"}"
-S="$HOME"/.openman/stt
+S="$HOME"/.superman/stt
 mkdir -p "$S"
 echo '{"state":"installing","done":0,"total":0}' > out.json.progress
 (

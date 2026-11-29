@@ -38,7 +38,7 @@ const RUNS_PER_HOUR = 20;
 function tokenKey(): Buffer {
   const s = process.env.SESSION_SECRET?.trim();
   if (!s) throw new Error("SESSION_SECRET is not set.");
-  return createHmac("sha256", s).update("openman automations-mcp token key v2").digest();
+  return createHmac("sha256", s).update("superman automations-mcp token key v2").digest();
 }
 
 const mac = (userId: string, issued: number, nonce: string) => createHmac("sha256", tokenKey()).update(`automations-mcp:v2:${userId}:${issued}:${nonce}`).digest("base64url");

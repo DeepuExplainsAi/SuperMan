@@ -13,7 +13,7 @@ import { rankCandidates } from "@/lib/provision/candidates";
  *    newComputer: { size, vcpu, memoryGb, billedAs, hourlyUsd, alwaysOnMonthlyUsd, monthlyUsd, planIncludesMediums },
  *    billing: { plan, paid, balanceCents, payer, ready, lowCredit, note }, links }`.
  * Read only: lists the workspace's computers (`GET /api/workspaces/{id}`); never changes or wakes one. A computer that
- * already runs another OpenMan sign-in's agent (or the dev setup's) is listed as not usable, so it is never clobbered.
+ * already runs another SuperMan sign-in's agent (or the dev setup's) is listed as not usable, so it is never clobbered.
  */
 export function GET(req: NextRequest) {
   return withUser(req, async ({ session, orgo }) => {

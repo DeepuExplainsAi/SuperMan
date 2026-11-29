@@ -10,9 +10,9 @@ const { values } = parseArgs({ options: { executable: { type: 'string' }, 'serve
 const executable = values.executable ? resolve(values.executable) : process.execPath;
 const serverRoot = resolve(values['server-root'] || '.next/standalone');
 const root = await mkdtemp(join(process.cwd(), '.data-production-test-'));
-const port = Number(process.env.OPENMAN_TEST_PORT || 3087);
+const port = Number(process.env.SUPERMAN_TEST_PORT || 3087);
 const base = `http://127.0.0.1:${port}`;
-const defaultMode = process.env.OPENMAN_SMOKE_DEFAULT === "1";
+const defaultMode = process.env.SUPERMAN_SMOKE_DEFAULT === "1";
 let log = '', backend, model;
 try {
   model = createServer(async (req, res) => {
@@ -28,8 +28,8 @@ try {
   });
   await new Promise(r => model.listen(0, '127.0.0.1', r));
   backend = spawn(executable, ['--require', fileURLToPath(new URL('./offline-network-guard.cjs', import.meta.url)), join(serverRoot, 'server.js')], { cwd: serverRoot, env: {
-    ...process.env, ...(values.executable ? { ELECTRON_RUN_AS_NODE: '1' } : {}), NODE_ENV: 'production', HOSTNAME: '127.0.0.1', PORT: String(port), OPENMAN_LOCAL_MODE: defaultMode ? '' : '1', NEXT_PUBLIC_SUPABASE_URL: defaultMode ? '' : 'https://force-local-test.supabase.co',
-    OPENMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', OPENMAN_APP_DATA: root, OPENMAN_WORKSPACE: join(root, 'workspace'), OPENMAN_AGENT_PORT: '18642', OPENMAN_WS_PORT: '18643', OPENMAN_NETWORK_AUDIT: join(root, 'network-attempts'),
+    ...process.env, ...(values.executable ? { ELECTRON_RUN_AS_NODE: '1' } : {}), NODE_ENV: 'production', HOSTNAME: '127.0.0.1', PORT: String(port), SUPERMAN_LOCAL_MODE: defaultMode ? '' : '1', NEXT_PUBLIC_SUPABASE_URL: defaultMode ? '' : 'https://force-local-test.supabase.co',
+    SUPERMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_AGENT_PORT: '18642', SUPERMAN_WS_PORT: '18643', SUPERMAN_NETWORK_AUDIT: join(root, 'network-attempts'),
   }, stdio: ['ignore', 'pipe', 'pipe'] });
   backend.stdout.on('data', data => { log = (log + data).slice(-20000); }); backend.stderr.on('data', data => { log = (log + data).slice(-20000); });
   const deadline = Date.now() + 90000;

@@ -57,7 +57,7 @@ export interface PreviewState {
   /** "live": the dev server answers; "paused": the computer sleeps; "stopped": no dev server; "building": the agent has not reported a site yet. */
   state: "live" | "paused" | "stopped" | "building";
   url: string | null;
-  /** Secrets the agent asked for (`.openman/needs-secrets.json`) that the owner has not set yet. */
+  /** Secrets the agent asked for (`.superman/needs-secrets.json`) that the owner has not set yet. */
   needsSecrets?: SecretRequest[];
 }
 

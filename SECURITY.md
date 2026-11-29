@@ -5,7 +5,7 @@
 Please report security problems privately. Do not open a public issue, discussion or pull request for them.
 
 Use GitHub's private vulnerability reporting for this repository:
-**[Report a vulnerability](https://github.com/nickvasilescu/openman/security/advisories/new)** (Security tab, then
+**[Report a vulnerability](https://github.com/DeepuExplainsAi/SuperMan/security/advisories/new)** (Security tab, then
 "Report a vulnerability").
 
 Include what you can of:
@@ -25,7 +25,7 @@ reported to Orgo through the contact listed at https://www.orgo.ai/.well-known/s
 
 ## Supported versions
 
-OpenMan is early software and is released from the default branch. Security fixes go into the latest commit on
+SuperMan is early software and is released from the default branch. Security fixes go into the latest commit on
 `main` and, once releases exist, the latest release. Older commits and releases are not patched; self-hosters should
 update to the latest version.
 
@@ -52,7 +52,7 @@ Out of scope:
   the user's own Orgo computer by design; prompt injection that stays within the same user's account is a known
   limitation, though reports that show a way to cross accounts or reach server secrets are in scope.
 - Vulnerabilities in third-party services (Orgo, Supabase, model providers, AgentMail, AgentPhone, ElevenLabs,
-  connectors) or in dependencies, unless OpenMan uses them in an unsafe way. Report those upstream.
+  connectors) or in dependencies, unless SuperMan uses them in an unsafe way. Report those upstream.
 - Misconfiguration of a self-hosted deployment (for example running with sign-in disabled on a public network, or
   committing secrets), and findings that need physical access or a compromised device.
 - Missing best-practice headers or rate limits without a demonstrated impact, social engineering, and denial of

@@ -36,9 +36,9 @@ interface SessionSnapshot {
   session: AppSession | null;
   user: AppUser | null;
   loading: boolean;
-  /** The server runs the development bypass (`OPENMAN_DEV_BYPASS=1`). */
+  /** The server runs the development bypass (`SUPERMAN_DEV_BYPASS=1`). */
   authDisabled: boolean;
-  /** This browser may use local sign-in (`OPENMAN_LOCAL_SIGNIN=1` on a server on this machine). */
+  /** This browser may use local sign-in (`SUPERMAN_LOCAL_SIGNIN=1` on a server on this machine). */
   localSignIn: boolean;
 }
 
@@ -92,7 +92,7 @@ export interface UseSession {
   user: AppUser | null;
   /** True until the session has been read from the server. */
   loading: boolean;
-  /** True when the server runs the development bypass (`OPENMAN_DEV_BYPASS=1`): `/app` is open as the dev user. */
+  /** True when the server runs the development bypass (`SUPERMAN_DEV_BYPASS=1`): `/app` is open as the dev user. */
   authDisabled: boolean;
   /** True when this browser may use local sign-in (see `src/lib/session/bypass.ts`). */
   localSignIn: boolean;

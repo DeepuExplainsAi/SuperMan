@@ -1,5 +1,5 @@
 // Serves a static site: the preview (OM_ROOT = the site folder; injects the click-to-edit inspector) or the published
-// copy (OM_PUBLISHED=1, OM_ROOT = .openman/release; logs page views, runs scheduled jobs). Hidden files never served.
+// copy (OM_PUBLISHED=1, OM_ROOT = .superman/release; logs page views, runs scheduled jobs). Hidden files never served.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";

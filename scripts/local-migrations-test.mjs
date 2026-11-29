@@ -5,7 +5,7 @@ import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 const root = await mkdtemp(join(process.cwd(), '.data-migration-test-'));
 const migrations = join(root, 'migrations');
-const env = { ...process.env, OPENMAN_LOCAL_MODE: '1', OPENMAN_APP_DATA: root, OPENMAN_WORKSPACE: join(root, 'workspace'), OPENMAN_MIGRATIONS_DIR: migrations };
+const env = { ...process.env, SUPERMAN_LOCAL_MODE: '1', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_MIGRATIONS_DIR: migrations };
 const run = (expectUpgrade) => {
   const source = `import assert from 'node:assert/strict';
 import {getLocalDb} from './src/lib/local/db-adapter.ts';

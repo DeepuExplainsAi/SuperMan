@@ -32,7 +32,7 @@ await materializeExternalAliases('.next/standalone');
 // A separate app manifest keeps builder dependency collection away from the Next development tree.
 await mkdir('build/desktop', { recursive: true });
 await cp('build/electron', 'build/desktop/build/electron', { recursive: true });
-const desktopPkg = { ...pkg };
+const desktopPkg = { ...pkg, productName: 'SuperMan' };
 delete desktopPkg.dependencies;
 delete desktopPkg.optionalDependencies;
 delete desktopPkg.devDependencies;

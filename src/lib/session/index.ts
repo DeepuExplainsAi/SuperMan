@@ -5,11 +5,11 @@
  *
  * - Signed in with Orgo: the session cookie (see `cookie.ts`) names the user; their Orgo key is read
  *   from `accounts.orgoKeyEnc` and opened only when `orgoFor` is called.
- * - Development bypass (`OPENMAN_DEV_BYPASS=1`, `next dev` only, see `bypass.ts`) and no cookie: a dev session
+ * - Development bypass (`SUPERMAN_DEV_BYPASS=1`, `next dev` only, see `bypass.ts`) and no cookie: a dev session
  *   (`userId: "dev"`) whose Orgo client uses `ORGO_API_KEY` and `ORGO_WORKSPACE_ID` from the env. A real cookie still
  *   wins, so sign-in can be tried locally. With the bypass off the dev identity is unreachable: a dev cookie is refused,
  *   no request falls back to it, and `orgoFor` refuses a dev session (background work included).
- * - Local sign-in (`OPENMAN_LOCAL_SIGNIN=1`) is not a bypass: it makes a real session from this machine's key, through
+ * - Local sign-in (`SUPERMAN_LOCAL_SIGNIN=1`) is not a bypass: it makes a real session from this machine's key, through
  *   the same path as a pasted key (`sign-in.ts`).
  */
 import { cookies, headers } from "next/headers";
@@ -43,7 +43,7 @@ export interface Session {
 export const DEV_USER_ID = "dev";
 
 /**
- * Whether the env-backed dev identity may be used at all: only with `OPENMAN_DEV_BYPASS=1` on `next dev`, never in
+ * Whether the env-backed dev identity may be used at all: only with `SUPERMAN_DEV_BYPASS=1` on `next dev`, never in
  * production (`isAuthDisabled` is false there, and such a server refuses to start). Background work for
  * `user_id = 'dev'` rows checks this too.
  */

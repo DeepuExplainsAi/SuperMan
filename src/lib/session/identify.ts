@@ -8,8 +8,8 @@
  * - Workspace-scoped key (`orgo keys create --workspace <id>`): Orgo refuses the profile, credits, subscription and
  *   billing to it (403 `workspace_scope_mismatch`) and it sees only its own workspace. It is accepted when the
  *   workspace has exactly one person, its owner: then the key can only be theirs, and the owner's id, email and avatar
- *   come from the workspace's member list. A key for a shared workspace is refused (OpenMan cannot tell which member
- *   holds it, and must not sign them in as the owner). What a workspace key cannot do in OpenMan is listed in
+ *   come from the workspace's member list. A key for a shared workspace is refused (SuperMan cannot tell which member
+ *   holds it, and must not sign them in as the owner). What a workspace key cannot do in SuperMan is listed in
  *   `WORKSPACE_KEY_LIMITS`.
  */
 import { createHash } from "node:crypto";
@@ -33,11 +33,11 @@ export interface KeyIdentity {
   workspaceId: string | null;
 }
 
-/** What a workspace-scoped key cannot do in OpenMan, in the words the sign-in screen and Settings use. */
+/** What a workspace-scoped key cannot do in SuperMan, in the words the sign-in screen and Settings use. */
 export const WORKSPACE_KEY_LIMITS =
-  "This key is limited to one workspace, so Orgo won't share your credit balance, usage or billing with it, and OpenMan can't switch workspaces. Tasks, computers and setup work. For everything, use an account key or Continue with Orgo.";
+  "This key is limited to one workspace, so Orgo won't share your credit balance, usage or billing with it, and SuperMan can't switch workspaces. Tasks, computers and setup work. For everything, use an account key or Continue with Orgo.";
 
-/** A key Orgo refused, or one OpenMan will not sign in with. `message` is written for the person. */
+/** A key Orgo refused, or one SuperMan will not sign in with. `message` is written for the person. */
 export class KeyRejected extends Error {
   constructor(
     message: string,
@@ -119,7 +119,7 @@ export async function identifyKey(rawKey: string): Promise<KeyIdentity> {
   const owner = people.length === 1 && (!ws.user_id || people[0].id === ws.user_id) ? people[0] : null;
   if (!owner)
     throw new KeyRejected(
-      "This key is for a shared workspace, so OpenMan can't tell whose it is. Use an account key (orgo keys create, without --workspace), or Continue with Orgo.",
+      "This key is for a shared workspace, so SuperMan can't tell whose it is. Use an account key (orgo keys create, without --workspace), or Continue with Orgo.",
       "workspace_key_shared",
       403,
     );

@@ -53,7 +53,7 @@ const globalDb = globalThis as typeof globalThis & { __omLocalDb?: { pgInstance:
 const localState = globalDb.__omLocalDb ??= { pgInstance: null, migrationsApplied: false, clientSingleton: null };
 
 function findMigrationsDir(override?: string): string | null {
-  const dir = override || process.env.OPENMAN_MIGRATIONS_DIR || join(process.cwd(), "supabase", "migrations");
+  const dir = override || process.env.SUPERMAN_MIGRATIONS_DIR || join(process.cwd(), "supabase", "migrations");
   return existsSync(/* turbopackIgnore: true */ dir) ? dir : null;
 }
 

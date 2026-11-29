@@ -35,10 +35,10 @@ jobs:
       - run: node scripts/safe-fetch-test.mjs && node src/lib/observability/redact.test.mjs && node scripts/local-mode-test.mjs && node scripts/standalone-links-test.mjs && node scripts/desktop-after-pack-test.mjs
       - run: npm run desktop:build && node scripts/local-production-smoke.mjs
         env:
-          OPENMAN_LOCAL_MODE: '1'
+          SUPERMAN_LOCAL_MODE: '1'
       - run: node scripts/local-production-smoke.mjs
         env:
-          OPENMAN_SMOKE_DEFAULT: '1'
+          SUPERMAN_SMOKE_DEFAULT: '1'
   installers:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     needs: verify
@@ -72,7 +72,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: npm run desktop:build
         env:
-          OPENMAN_LOCAL_MODE: '1'
+          SUPERMAN_LOCAL_MODE: '1'
       - id: package
         # Ad-hoc signing seals the modified macOS bundle; no signing secrets or Developer ID are used.
         run: node scripts/ci-command.mjs npx electron-builder --config electron-builder.yml --${{ matrix.platform }} ${{ matrix.targets }} --${{ matrix.arch }} --publish never ${{ matrix.platform == 'mac' && '-c.mac.identity=-' || '' }}

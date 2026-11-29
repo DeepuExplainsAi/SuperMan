@@ -36,7 +36,7 @@ export interface TaskController {
 const TERMINAL: readonly TaskStatus[] = ["completed", "stopped", "error"];
 
 /** `window.dispatchEvent(new CustomEvent(TASK_REFRESH_EVENT, { detail: taskId }))` makes an open task view follow its events again. */
-export const TASK_REFRESH_EVENT = "openman:task-refresh";
+export const TASK_REFRESH_EVENT = "superman:task-refresh";
 
 /** What a message can carry besides its text: earlier tasks it refers to, and Plan mode toggled for it. */
 export interface SendExtra {

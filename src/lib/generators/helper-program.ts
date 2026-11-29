@@ -5,14 +5,14 @@
  * set up the Python environment, read a task's generator state, bundle a deck for the viewer,
  * render slide thumbnails, and export a deck to PDF, PPTX or a single web page.
  *
- * Installed on demand at `~/.openman/bin/om_gen.py` (refreshed when this text changes). Runs with the
+ * Installed on demand at `~/.superman/bin/om_gen.py` (refreshed when this text changes). Runs with the
  * system python3 for everything that needs only the standard library; exports use the venv.
  */
 export const HELPER_PY = String.raw`#!/usr/bin/env python3
 import base64, glob, gzip, html, json, mimetypes, os, re, shutil, subprocess, sys, tempfile, time
 
 HOME = os.path.expanduser("~")
-OM = os.environ.get("OPENMAN_GENERATOR_HOME") or os.path.join(HOME, ".openman")
+OM = os.environ.get("SUPERMAN_GENERATOR_HOME") or os.path.join(HOME, ".superman")
 VENV = os.path.join(OM, "venv")
 VPY = os.path.join(VENV, "Scripts", "python.exe") if os.name == "nt" else os.path.join(VENV, "bin", "python")
 PKGS = ["python-pptx", "matplotlib", "pandas", "openpyxl", "edge-tts", "pypdf"]
@@ -100,7 +100,7 @@ def mtime(p):
         return 0
 
 def state(folder):
-    marker = read_json(os.path.join(folder, ".openman", "generator.json"))
+    marker = read_json(os.path.join(folder, ".superman", "generator.json"))
     res = {"folder": folder, "marker": marker}
     kind = (marker or {}).get("kind")
     if kind == "slides":
@@ -203,7 +203,7 @@ def deck_bundle(folder, dest):
 # -------------------------------------------------------------------- render
 
 def chrome_bin():
-    candidates = [os.environ.get("OPENMAN_BROWSER_EXECUTABLE"), "/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
+    candidates = [os.environ.get("SUPERMAN_BROWSER_EXECUTABLE"), "/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
     for base in (os.environ.get("PROGRAMFILES"), os.environ.get("PROGRAMFILES(X86)"), os.environ.get("LOCALAPPDATA")):
         if base:
             candidates.extend([os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"), os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")])
@@ -213,7 +213,7 @@ def chrome(args, timeout=90):
     prof = tempfile.mkdtemp(prefix="om-chrome-")
     try:
         executable = chrome_bin()
-        if not executable: raise RuntimeError("Install Chrome/Chromium/Edge or configure OPENMAN_BROWSER_EXECUTABLE.")
+        if not executable: raise RuntimeError("Install Chrome/Chromium/Edge or configure SUPERMAN_BROWSER_EXECUTABLE.")
         cmd = [executable, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + prof, "--virtual-time-budget=4000"] + args
         subprocess.run(cmd, capture_output=True, timeout=timeout)
     finally:

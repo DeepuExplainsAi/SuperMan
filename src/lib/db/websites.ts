@@ -21,7 +21,7 @@ export interface WebsiteMeta {
   features?: string[];
   /** AI features in the built app (written into the site's env as OM_AI_ENABLED). */
   aiEnabled?: boolean;
-  /** Scheduled jobs (the source of truth; mirrored to `.openman/schedules.json` on the computer). */
+  /** Scheduled jobs (the source of truth; mirrored to `.superman/schedules.json` on the computer). */
   schedules?: SiteSchedule[];
   /** Secrets changed while the computer slept: the env file is rewritten at the next start. */
   envDirty?: boolean;

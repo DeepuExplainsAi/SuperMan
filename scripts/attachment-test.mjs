@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, writeFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 const root = await mkdtemp(join(process.cwd(), '.data-attach-test-'));
-Object.assign(process.env, { OPENMAN_LOCAL_MODE: '1', OPENMAN_APP_DATA: root, OPENMAN_WORKSPACE: join(root, 'workspace'), NODE_ENV: 'test' });
+Object.assign(process.env, { SUPERMAN_LOCAL_MODE: '1', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), NODE_ENV: 'test' });
 try {
   const { attachmentsSchema, uploadFolderOf } = await import('../src/lib/agent/attachments.ts');
   const { uploadsDir } = await import('../src/lib/local/paths.ts');

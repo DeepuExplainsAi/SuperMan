@@ -12,7 +12,7 @@ import { homeComputerId } from "@/lib/provision";
  * `{ user: { id, name, email, avatarUrl, plan, dev }, credits: { balanceCents }, homeComputer: { id, status } | null,
  *    orgo: { keyScope, via, workspace, billing, links } }`.
  * - `credits.balanceCents` is null when Orgo will not tell this key (a workspace-scoped key, the dev user).
- * - `orgo.workspace`: the workspace OpenMan works in (`{ id, name, yours, role, ownerEmail, ownerPlan, computers, usable }`).
+ * - `orgo.workspace`: the workspace SuperMan works in (`{ id, name, yours, role, ownerEmail, ownerPlan, computers, usable }`).
  * - `orgo.billing`: who pays and whether setup can go ahead (`ready` false: no plan and no credit; see account-view.ts).
  * - `orgo.links`: orgo.ai pages to manage the account (profile, billing, credits, API keys, security).
  */

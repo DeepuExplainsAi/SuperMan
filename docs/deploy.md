@@ -1,6 +1,6 @@
-# Deploying OpenMan
+# Deploying SuperMan
 
-An OpenMan deployment is three things:
+An SuperMan deployment is three things:
 
 1. **The web app**: a Next.js server (`next start`) on any host that runs Node.js 22 or later.
 2. **A Supabase project** with the migrations in `supabase/migrations/` applied and the database secret registered.
@@ -9,7 +9,7 @@ An OpenMan deployment is three things:
 Users' agents run on their own Orgo computers, so the app server itself needs little: 1 to 2 vCPU and 2 GB of memory
 are enough to start (the production build is the heaviest step; build elsewhere if the host is smaller).
 
-Placeholders below: `app.example.com` is your public host name, `/srv/openman` the install directory, `openman` the
+Placeholders below: `app.example.com` is your public host name, `/srv/superman` the install directory, `superman` the
 system user that runs the app. Replace them with your own.
 
 ## 1. Database
@@ -37,7 +37,7 @@ The server needs the values in the "Required" section of `.env.example`, plus an
 Keep the file readable only by the app user (`chmod 600`), outside the release directory, and never in git.
 
 - `APP_PUBLIC_URL=https://app.example.com` (no trailing slash).
-- Do **not** set `OPENMAN_DEV_BYPASS` (or the old `NEXT_PUBLIC_AUTH_DISABLED`) on a server: a production server with
+- Do **not** set `SUPERMAN_DEV_BYPASS` (or the old `NEXT_PUBLIC_AUTH_DISABLED`) on a server: a production server with
   either set refuses to start.
 - Set `INVITE_GATE=1` for any deployment reachable from the internet, at least until you have decided who may use it.
   The first account to sign in owns the invite list.
@@ -49,17 +49,17 @@ Keep the file readable only by the app user (`chmod 600`), outside the release d
 
 ```bash
 # once
-sudo useradd --system --create-home --home-dir /srv/openman openman
-sudo -u openman mkdir -p /srv/openman/releases /srv/openman/shared/data
+sudo useradd --system --create-home --home-dir /srv/superman superman
+sudo -u superman mkdir -p /srv/superman/releases /srv/superman/shared/data
 
 # each release
-REL=/srv/openman/releases/$(date -u +%Y%m%dT%H%M%SZ)
-sudo -u openman git clone --depth 1 https://github.com/nickvasilescu/openman.git "$REL"
+REL=/srv/superman/releases/$(date -u +%Y%m%dT%H%M%SZ)
+sudo -u superman git clone --depth 1 https://github.com/DeepuExplainsAi/SuperMan.git "$REL"
 cd "$REL"
-sudo -u openman npm ci --no-audit --no-fund
-sudo -u openman bash -c 'set -a; . /srv/openman/shared/env.production; set +a; npx next build'
-sudo -u openman ln -sfn "$REL" /srv/openman/current
-sudo systemctl restart openman openman-worker
+sudo -u superman npm ci --no-audit --no-fund
+sudo -u superman bash -c 'set -a; . /srv/superman/shared/env.production; set +a; npx next build'
+sudo -u superman ln -sfn "$REL" /srv/superman/current
+sudo systemctl restart superman superman-worker
 ```
 
 Keep the previous release directories: rolling back is pointing `current` at the previous one and restarting both
@@ -67,18 +67,18 @@ services. Migrations are additive, so rolling back code does not need a database
 
 ### Services (systemd)
 
-`/etc/systemd/system/openman.service`:
+`/etc/systemd/system/superman.service`:
 
 ```ini
 [Unit]
-Description=OpenMan web
+Description=SuperMan web
 After=network-online.target
 
 [Service]
-User=openman
-WorkingDirectory=/srv/openman/current
-EnvironmentFile=/srv/openman/shared/env.production
-Environment=NODE_ENV=production PORT=3000 OPENMAN_DATA_DIR=/srv/openman/shared/data
+User=superman
+WorkingDirectory=/srv/superman/current
+EnvironmentFile=/srv/superman/shared/env.production
+Environment=NODE_ENV=production PORT=3000 SUPERMAN_DATA_DIR=/srv/superman/shared/data
 ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
 Restart=always
 
@@ -86,17 +86,17 @@ Restart=always
 WantedBy=multi-user.target
 ```
 
-`/etc/systemd/system/openman-worker.service`:
+`/etc/systemd/system/superman-worker.service`:
 
 ```ini
 [Unit]
-Description=OpenMan scheduler worker
-After=openman.service
+Description=SuperMan scheduler worker
+After=superman.service
 
 [Service]
-User=openman
-WorkingDirectory=/srv/openman/current
-EnvironmentFile=/srv/openman/shared/env.production
+User=superman
+WorkingDirectory=/srv/superman/current
+EnvironmentFile=/srv/superman/shared/env.production
 Environment=NODE_ENV=production APP_URL=http://127.0.0.1:3000
 ExecStart=/usr/bin/node scripts/worker.mjs
 Restart=always
@@ -106,7 +106,7 @@ WantedBy=multi-user.target
 ```
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now openman openman-worker
+sudo systemctl daemon-reload && sudo systemctl enable --now superman superman-worker
 ```
 
 Hosts without systemd can use supervisord, pm2 or a container's process manager with the same two commands.
@@ -143,7 +143,7 @@ You can host the app itself on an Orgo Linux computer, which keeps everything in
   platform's settings and run the worker as a second, always-on process. If the platform cannot run one, call
   `POST https://app.example.com/api/cron/tick` with `Authorization: Bearer $CRON_SECRET` once a minute from any
   scheduler; ticks are safe to overlap.
-- **Serverless platforms**: long-lived event streams and the local task cache in `OPENMAN_DATA_DIR` assume a
+- **Serverless platforms**: long-lived event streams and the local task cache in `SUPERMAN_DATA_DIR` assume a
   persistent server process. Serverless hosting is not tested.
 
 ## 6. Vendor webhooks (optional integrations)

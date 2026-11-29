@@ -5,12 +5,18 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { join, resolve } from "node:path";
 import { mkdirSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { brand } from "../src/config/brand";
+import { appDataDir, workspaceDir } from "../src/lib/local/paths";
+import { migrateLegacyData } from "../src/lib/local/legacy";
 
 // Respect the same explicit data override as the backend (also isolates packaged-app acceptance tests).
-if (process.env.OPENMAN_APP_DATA) {
-  const data = resolve(process.env.OPENMAN_APP_DATA);
+if (process.env.SUPERMAN_APP_DATA) {
+  const data = resolve(process.env.SUPERMAN_APP_DATA);
   mkdirSync(data, { recursive: true });
   app.setPath("userData", data);
+} else {
+  // Before Electron creates its own folder: copy (never move) data of the pre-rename app, then use our data directory.
+  migrateLegacyData({ appData: appDataDir(), workspace: process.env.SUPERMAN_WORKSPACE ? null : workspaceDir() });
+  app.setPath("userData", appDataDir());
 }
 
 let window: BrowserWindow | null = null;
@@ -18,7 +24,7 @@ let tray: Tray;
 let backend: ChildProcess | undefined;
 let quitting = false;
 let backendReady = false;
-const port = Number(process.env.OPENMAN_APP_PORT || 3000);
+const port = Number(process.env.SUPERMAN_APP_PORT || 3000);
 const origin = `http://127.0.0.1:${port}`;
 const autoFile = join(process.env.XDG_CONFIG_HOME || join(app.getPath("home"), ".config"), "autostart", `${brand.wordmark}.desktop`);
 function startsAtLogin(): boolean {
@@ -54,10 +60,10 @@ function openWorkspace(path = "/app"): void {
   void window.loadURL(origin + path);
 }
 async function ready(): Promise<void> {
-  process.env.OPENMAN_CAPTURE_TOKEN ??= randomBytes(32).toString("hex");
-  process.env.OPENMAN_DESKTOP_INSTANCE_TOKEN ??= randomBytes(32).toString("hex");
+  process.env.SUPERMAN_CAPTURE_TOKEN ??= randomBytes(32).toString("hex");
+  process.env.SUPERMAN_DESKTOP_INSTANCE_TOKEN ??= randomBytes(32).toString("hex");
   const capture = createServer(async (req, res) => {
-    if (req.headers.origin || req.headers.authorization !== `Bearer ${process.env.OPENMAN_CAPTURE_TOKEN}`) { res.writeHead(403); res.end(); return; }
+    if (req.headers.origin || req.headers.authorization !== `Bearer ${process.env.SUPERMAN_CAPTURE_TOKEN}`) { res.writeHead(403); res.end(); return; }
     try {
       const sources = await desktopCapturer.getSources({ types: ["screen"], thumbnailSize: screen.getPrimaryDisplay().size });
       const image = sources[0]?.thumbnail;
@@ -65,13 +71,13 @@ async function ready(): Promise<void> {
       res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" }); res.end(image.toPNG());
     } catch { res.writeHead(503); res.end("Screen capture unavailable"); }
   });
-  await new Promise<void>((resolve, reject) => { capture.once("error", reject); capture.listen(Number(process.env.OPENMAN_CAPTURE_PORT || 8644), "127.0.0.1", resolve); });
+  await new Promise<void>((resolve, reject) => { capture.once("error", reject); capture.listen(Number(process.env.SUPERMAN_CAPTURE_PORT || 8644), "127.0.0.1", resolve); });
   app.on("before-quit", () => { capture.closeAllConnections(); capture.close(); });
-  if (!process.env.OPENMAN_DESKTOP_DEV) {
+  if (!process.env.SUPERMAN_DESKTOP_DEV) {
     const root = join(process.resourcesPath, "server");
     backend = spawn(process.execPath, [join(root, "server.js")], { cwd: root, env: {
-      ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", OPENMAN_LOCAL_MODE: "1", HOSTNAME: "127.0.0.1", PORT: String(port),
-      OPENMAN_APP_DATA: app.getPath("userData"), OPENMAN_MIGRATIONS_DIR: join(root, "supabase", "migrations"),
+      ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", SUPERMAN_LOCAL_MODE: "1", HOSTNAME: "127.0.0.1", PORT: String(port),
+      SUPERMAN_APP_DATA: app.getPath("userData"), SUPERMAN_MIGRATIONS_DIR: join(root, "supabase", "migrations"),
     }, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     backend.on("error", () => { if (!quitting) { dialog.showErrorBox(brand.name, "The local server could not start."); app.quit(); } });
     backend.on("exit", (code) => { if (!quitting) { dialog.showErrorBox(brand.name, `The local server exited (${code}). Restart the application.`); app.quit(); } });
@@ -95,7 +101,7 @@ async function ready(): Promise<void> {
   if (!existsSync(marker)) { autoStart(true); mkdirSync(app.getPath("userData"), { recursive: true }); writeFileSync(marker, "1"); updateTray(); }
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
-    try { const res = await fetch(origin + "/api/local/ready", { headers: { Authorization: `Bearer ${process.env.OPENMAN_DESKTOP_INSTANCE_TOKEN}` }, signal: AbortSignal.timeout(1000) }); if (res.ok && (await res.json()).ready === true) { backendReady = true; openWorkspace(); return; } } catch { /* server warming */ }
+    try { const res = await fetch(origin + "/api/local/ready", { headers: { Authorization: `Bearer ${process.env.SUPERMAN_DESKTOP_INSTANCE_TOKEN}` }, signal: AbortSignal.timeout(1000) }); if (res.ok && (await res.json()).ready === true) { backendReady = true; openWorkspace(); return; } } catch { /* server warming */ }
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
   throw new Error("The local server did not become ready within two minutes.");

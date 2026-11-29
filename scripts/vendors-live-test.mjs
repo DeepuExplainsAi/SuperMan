@@ -81,7 +81,7 @@ export async function runLive(argv = process.argv) {
   ok(!!pod, "AGENTMAIL_POD_ID is set (one pod for the app)");
   if (pod) {
     const p = await am("GET", `/v0/pods/${pod}`);
-    ok(p.status === 200 && p.body.name === "openman", "the app's pod exists and is ours (name openman)", `HTTP ${p.status}`);
+    ok(p.status === 200 && p.body.name === "superman", "the app's pod exists and is ours (name superman)", `HTTP ${p.status}`);
     const hooks = await am("GET", `/v0/pods/${pod}/webhooks`);
     const ours = (hooks.body.webhooks ?? []).filter((w) => String(w.url).endsWith("/api/webhooks/agentmail"));
     ok(ours.length >= 1 && ours.every((w) => w.pod_id === pod && (w.pod_ids ?? []).every((x) => x === pod) && w.enabled), "the app's webhook is scoped to its pod and enabled", JSON.stringify(ours.map((w) => ({ pod: w.pod_id === pod, enabled: w.enabled }))));
@@ -127,8 +127,8 @@ export async function runLive(argv = process.argv) {
     console.log(`      AgentPhone sub-account: SMS campaign ${reg.body?.campaign_status ?? reg.status}`);
     if (argv.includes("--staging")) {
       // The test event needs an agent in the sub-account: a temporary one (agents cost nothing), deleted right after.
-      const agent = await ap("POST", "/v1/agents", { name: "openman-webhook-test", voiceMode: "webhook" });
-      const t = await ap("POST", `/v1/webhooks/test?agentId=${encodeURIComponent(agent.body?.id ?? "")}`, { from: "+15550100001", to: "+15550100002", message: "openman live test", channel: "sms" });
+      const agent = await ap("POST", "/v1/agents", { name: "superman-webhook-test", voiceMode: "webhook" });
+      const t = await ap("POST", `/v1/webhooks/test?agentId=${encodeURIComponent(agent.body?.id ?? "")}`, { from: "+15550100001", to: "+15550100002", message: "superman live test", channel: "sms" });
       if (agent.body?.id) await ap("DELETE", `/v1/agents/${encodeURIComponent(agent.body.id)}`);
       ok(t.status === 200 && t.body?.success === true && t.body?.httpStatus === 200, "AgentPhone's own signed test event reached staging's webhook and got 200", `HTTP ${t.status} ${JSON.stringify(t.body).slice(0, 160)}`);
     }
@@ -146,7 +146,7 @@ async function emailLoop({ personal, sender, am, ok, sleep }) {
     ok(c, l, e);
     if (!c) failures++;
   };
-  const subject = `openman live ${randomBytes(3).toString("hex")}`;
+  const subject = `superman live ${randomBytes(3).toString("hex")}`;
   const sent = await am("POST", `/v0/inboxes/${encodeURIComponent(sender)}/messages/send`, { to: [personal.address], subject, text: "What is 17 times 23? Answer with the number only." });
   check(sent.status === 200, "test inbox sent a real email to the agent address", `HTTP ${sent.status}`);
   if (sent.status !== 200) return failures;

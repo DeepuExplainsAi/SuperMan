@@ -88,7 +88,7 @@ ok((await poll.json()).status === "expired", "poll without the starting browser'
 const sessionSrc = readFileSync(path.join(root, "src/lib/session/index.ts"), "utf8");
 {
   const bp = await jiti.import(path.join(root, "src/lib/session/bypass.ts"));
-  ok(bp.devBypassEnabled({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "1" }) === false && /devBypassEnabled/.test(readFileSync(path.join(root, "src/lib/supabase/config.ts"), "utf8")), "development bypass ignored in production");
+  ok(bp.devBypassEnabled({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "1" }) === false && /devBypassEnabled/.test(readFileSync(path.join(root, "src/lib/supabase/config.ts"), "utf8")), "development bypass ignored in production");
 }
 ok(/devRequestAllowed/.test(sessionSrc) && /revokedBefore[^\n]*\) return null/.test(sessionSrc), "dev session only for loopback requests; a revoked cookie never falls back to dev");
 const viaHost = (host, extra = {}) =>

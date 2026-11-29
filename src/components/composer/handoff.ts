@@ -5,8 +5,8 @@
  * The text waits in sessionStorage, so it survives the navigation and a sign-in round trip.
  * "send": Home starts the task as soon as it opens. "draft": Home shows the text for the user to finish.
  */
-export const PENDING_PROMPT_KEY = "openman:pending-prompt";
-export const DRAFT_PROMPT_KEY = "openman:draft-prompt";
+export const PENDING_PROMPT_KEY = "superman:pending-prompt";
+export const DRAFT_PROMPT_KEY = "superman:draft-prompt";
 
 export type HandoffMode = "send" | "draft";
 

@@ -9,9 +9,9 @@ import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/session/cookie";
 import { WAITLIST_PATH, safeNextPath } from "@/lib/supabase/config";
 
 /**
- * POST /api/auth/local `{ next? }`: local sign-in for someone running OpenMan on their own machine. Signs in with this
+ * POST /api/auth/local `{ next? }`: local sign-in for someone running SuperMan on their own machine. Signs in with this
  * server's `ORGO_API_KEY` through the same path as a pasted key (checked with Orgo, stored sealed, a real session).
- * Only when `OPENMAN_LOCAL_SIGNIN=1`, the server listens on 127.0.0.1, `APP_PUBLIC_URL` is unset or loopback, and the
+ * Only when `SUPERMAN_LOCAL_SIGNIN=1`, the server listens on 127.0.0.1, `APP_PUBLIC_URL` is unset or loopback, and the
  * request came from this machine (see `src/lib/session/bypass.ts`). Otherwise 404, as if the route did not exist.
  */
 export async function POST(req: NextRequest) {

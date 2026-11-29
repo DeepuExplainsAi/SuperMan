@@ -11,7 +11,7 @@
  *  - a suitable computer already in their Orgo workspace (Orgo's Hermes template, or plain Linux Orgo installs Hermes on);
  *  - a new computer from Orgo's Hermes template, with Orgo's real price for it on their plan.
  * An account with no plan and no credit is sent to Orgo's billing page first (setup needs one of them). Someone with
- * more than one usable Orgo workspace picks which one OpenMan works in here (`PUT /api/me/workspaces`; remembered, and
+ * more than one usable Orgo workspace picks which one SuperMan works in here (`PUT /api/me/workspaces`; remembered, and
  * changeable later in Settings, Account). The choice is `POST /api/me/provision` (`{ computerId }` or nothing); the
  * progress screen follows it every two seconds and lands on Home when the computer is ready. A session that has ended
  * (signed out everywhere, Orgo disconnected) goes to the sign-in page and comes back here. `?setup=1` shows the screens
@@ -67,7 +67,7 @@ const STEPS: { label: string; states: State[] }[] = [
   { label: "Connect it to this app", states: ["publishing", "verifying"] },
 ];
 
-const READY_KEY = "openman:home-ready";
+const READY_KEY = "superman:home-ready";
 const POLL_MS = 2000;
 const STARTER = PLAN_TIERS.find((t) => t.id === "starter") ?? PLAN_TIERS[0];
 const MIN_TOP_UP_USD = CREDITS.topUpMinCents / 100;

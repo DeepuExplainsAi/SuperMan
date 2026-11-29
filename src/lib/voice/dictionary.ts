@@ -44,8 +44,8 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * Rewrites the text so dictionary terms are spelled the user's way:
- * - an exact match in another case ("open man" -> "OpenMan" style casing) is replaced;
- * - a term written as one word is matched when the recognizer split it ("open man" -> "OpenMan");
+ * - an exact match in another case ("open man" -> "SuperMan" style casing) is replaced;
+ * - a term written as one word is matched when the recognizer split it ("open man" -> "SuperMan");
  * - a single word one edit away (two for 8+ letters), with a similar first letter, is replaced
  *   ("Argo" -> "Orgo"); four-letter terms only replace capitalized words. Short common words are left alone.
  */

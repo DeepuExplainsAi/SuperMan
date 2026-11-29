@@ -11,7 +11,7 @@
 export const GUEST_PY = String.raw`
 import base64, io, json, os, re, shutil, sys, time, zipfile, platform
 
-HOME = os.environ.get("HERMES_HOME") or (os.path.expanduser("~/.hermes") if os.path.isdir(os.path.expanduser("~/.hermes/skills")) else os.path.expanduser("~/.openman"))
+HOME = os.environ.get("HERMES_HOME") or (os.path.expanduser("~/.hermes") if os.path.isdir(os.path.expanduser("~/.hermes/skills")) else os.path.expanduser("~/.superman"))
 SKILLS = os.path.join(HOME, "skills")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 TEXT_MAX = 400_000
