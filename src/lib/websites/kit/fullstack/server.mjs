@@ -6,7 +6,7 @@
 // - AI: POST /api/ai for signed-in users when the owner turned AI on (OM_AI_ENABLED=1); the model credential stays on
 //   this computer and is never sent to the browser.
 // - Your API: routes.mjs. Your pages: public/.
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { homedir } from "node:os";
 import http from "node:http";
 import fs from "node:fs";
@@ -234,7 +234,7 @@ app.askModel = askModel;
 /* ---------------------------------------------------------------- your routes */
 
 try {
-  const mod = await import(path.join(here, "routes.mjs"));
+  const mod = await import(pathToFileURL(path.join(here, "routes.mjs")).href);
   if (typeof mod.default === "function") await mod.default(app);
 } catch (err) {
   if (err?.code !== "ERR_MODULE_NOT_FOUND") throw err;

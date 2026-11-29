@@ -1,0 +1,20 @@
+# Remaining legacy/remote-mode hits, to be moved into src/lib/legacy-cloud/** (target: only that line).
+src/components/task/reducer.test.ts
+src/lib/agent/server/computer.ts
+src/lib/agent/server/relay.ts
+src/lib/agent/server/uploads.ts
+src/lib/browser/index.ts
+src/lib/channels/server.ts
+src/lib/connectors/server.ts
+src/lib/generators/server.ts
+src/lib/local/desktop.ts
+src/lib/local/host-client.ts
+src/lib/local/host-fs.ts
+src/lib/local/paths.ts
+src/lib/provision/index.ts
+src/lib/recording/server.ts
+src/lib/skills/index.ts
+src/lib/voice/guest.ts
+src/lib/websites/server.ts
+src/lib/agent/attachments.ts
+src/lib/legacy-cloud/**

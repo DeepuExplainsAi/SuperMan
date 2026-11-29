@@ -151,9 +151,3 @@ export async function putUploadPart(
   }
   return { name, path: dest, size, ...(mime ? { mime } : {}), ...(preview ? { preview } : {}) };
 }
-
-/** True for a path this module produced (`<uploadsDir>/<id>/<name>`, local or cloud). */
-export function isUploadPath(path: string): boolean {
-  const m = /\/([a-f0-9]{24})\/([^/]+)$/.exec(path);
-  return !!m && safeFileName(m[2]) === m[2];
-}

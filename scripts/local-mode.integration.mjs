@@ -51,7 +51,7 @@ try {
   const bundle=JSON.parse(gunzipSync(await readFile(deckPath)).toString('utf8'));assert.match(bundle.html[0],/Offline slide/);assert.match(bundle.html[0],/color: red/);
   const htmlExport=JSON.parse(await runPython([generatorHelper,'export',generatorFolder,'html']));assert.equal(htmlExport.ok,true);assert.match(await readFile(join(generatorFolder,htmlExport.path),'utf8'),/Speaker notes/);
   const {contractFor}=await mod('lib/generators/contracts');
-  const contractContext={folder:generatorFolder,helper:generatorHelper,python:process.execPath,inputs:[],localShell:'posix'};
+  const contractContext={folder:generatorFolder,helper:generatorHelper,python:process.execPath,inputs:[],localShell:process.platform==='win32'?'powershell':'posix'};
   const slideContract=contractFor('slides',undefined,contractContext);
   assert(!slideContract.includes('todo_list'));assert(!slideContract.includes('vision_analyze'));assert(slideContract.includes('web_fetch'));
   const thumbnailCommand=slideContract.match(/Visual check: run `([^`]+)`/)[1];
@@ -102,7 +102,7 @@ try {
   } finally { await supervisor.stopSiteService('integration-site'); }
   const siteScript=join(siteFolder,'server.cjs');
   await fs.writeLocalFile(siteScript, "require('node:http').createServer((req,res)=>res.end('supervised process')).listen(Number(process.env.PORT),'127.0.0.1');");
-  const processUrl=await supervisor.startSiteService({id:'process-site',folder:siteFolder,root:siteFolder,port:4198,persistent:true,command:`"${process.execPath}" "${siteScript}"`});
+  const processUrl=await supervisor.startSiteService({id:'process-site',folder:siteFolder,root:siteFolder,port:4198,persistent:true,command:`${process.platform==='win32'?'& ':''}"${process.execPath}" "${siteScript}"`});
   assert.equal(await(await fetch(processUrl)).text(),'supervised process');
   await supervisor.stopSiteService('process-site');
   const {createServer: httpServer}=await import('node:http');
@@ -120,7 +120,8 @@ try {
   } finally {await supervisor.stopSiteService('static-kit');}
   const release=join(siteFolder,'.openman','release');
   for(const [name,content] of Object.entries(KIT_FILES)) if(name.startsWith('fullstack/')) await fs.writeLocalFile(join(release,name.slice(10)),content);
-  const fullstackUrl=await supervisor.startSiteService({id:'fullstack-kit',folder:siteFolder,root:release,port:4399,persistent:true,program:process.execPath,args:[join(release,'server.mjs')]});
+  const fullstackSpec={id:'fullstack-kit',folder:siteFolder,root:release,port:4399,persistent:true,program:process.execPath,args:[join(release,'server.mjs')]};
+  const fullstackUrl=await supervisor.startSiteService(fullstackSpec).catch(async(e)=>{const {spawnSync}=await import('node:child_process');const r=spawnSync(process.execPath,fullstackSpec.args,{cwd:siteFolder,env:{...process.env,OM_SITE_DIR:siteFolder,OM_ROOT:release,PORT:'4399',HOST:'127.0.0.1'},timeout:4000,encoding:'utf8'});console.error('fullstack diagnostic:',r.status,r.signal,r.stderr,r.error?.message);throw e;});
   try {
     const signup=await fetch(fullstackUrl+'/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'local@example.com',password:'test-password-123'})});
     assert(signup.ok,await signup.text());
