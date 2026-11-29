@@ -21,6 +21,7 @@ import { isActiveStatus } from "./relay";
 import { forgetTaskFolder, remoteComputerId } from "./remote";
 import { ext } from "./task-meta";
 import { sweepScript } from "./workspace";
+import { uploadFolderOf } from "@/lib/agent/attachments";
 
 const g = globalThis as typeof globalThis & { __omLastSweep?: number; __omSweeping?: Promise<SweepResult> | null };
 
@@ -70,8 +71,8 @@ export async function sweepUser(userId: string, now = Date.now(), days = idleDay
     else kept.push(t.id);
   }
   if (!ready.length) return { swept: [], kept };
-  const uploads = ready.flatMap((t) => Object.values(t.meta.files ?? {}).map((f) => /^(\/root\/uploads\/[a-f0-9]{24})\//.exec(f.path)?.[1] ?? "")).filter(Boolean);
-  const out = isLocalMode() ? (await Promise.all(ready.map((t) => rm(taskDir(t.id), { recursive: true, force: true }))), { output: `OM_SWEPT ${ready.length}` }) : await orgo.bash(home, sweepScript(ready.map((t) => t.id), [...new Set(uploads)]), 120);
+  const uploads = ready.flatMap((t) => Object.values(t.meta.files ?? {}).map((f) => uploadFolderOf(f.path) ?? "")).filter(Boolean);
+  const out = isLocalMode() ? (await Promise.all([...ready.map((t) => taskDir(t.id)), ...new Set(uploads)].map((d) => rm(d, { recursive: true, force: true }))), { output: `OM_SWEPT ${ready.length}` }) : await orgo.bash(home, sweepScript(ready.map((t) => t.id), [...new Set(uploads)]), 120);
   if (!/OM_SWEPT \d+/.test(out.output)) throw new Error("the sweep did not finish on the computer");
   const at = new Date(now).toISOString();
   for (const t of ready) forgetTaskFolder(t.id);
