@@ -25,8 +25,9 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
   "media-src 'self' data: blob: https:",
-  `connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://www.orgo.ai wss://www.orgo.ai wss://*.orgo.ai https://api.elevenlabs.io wss://api.elevenlabs.io${isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
-  "frame-src 'self' http://127.0.0.1:* http://localhost:* https://*.web.orgo.dev https://*.orgo.dev blob: data:",
+  // Local desktop: the page talks to this computer only. The hosted deployment also allows Orgo and ElevenLabs.
+  `connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*${isLocal ? "" : " https://www.orgo.ai wss://www.orgo.ai wss://*.orgo.ai https://api.elevenlabs.io wss://api.elevenlabs.io"}${isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
+  `frame-src 'self' http://127.0.0.1:* http://localhost:*${isLocal ? "" : " https://*.web.orgo.dev https://*.orgo.dev"} blob: data:`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

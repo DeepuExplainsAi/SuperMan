@@ -308,11 +308,8 @@ export function SiteDashboard({ siteId }: { siteId: string }) {
               <Row label="Auto-publish" hint="Republish after each saved version or rollback.">
                 <Switch checked={site.autoPublish} onCheckedChange={(v) => void act("auto", async () => setSite((await updateWebsite(site.id, { autoPublish: v })).site))} />
               </Row>
-              <Row label={`“Made with ${brand.name}” badge`} hint="Shown in the corner of the published site.">
-                <Switch checked={site.showBadge} onCheckedChange={(v) => void act("badge", async () => setSite((await updateWebsite(site.id, { showBadge: v })).site))} />
-              </Row>
               {site.template === "fullstack" ? (
-                <Row label="AI features in the app" hint="Signed-in visitors can use the site's AI (up to 200 calls a day). Billed to your Orgo account like your agent's model use.">
+                <Row label="AI features in the app" hint="Signed-in visitors can use the site's AI (up to 200 calls a day). Uses your configured model provider.">
                   <Switch checked={site.aiEnabled} onCheckedChange={(v) => void act("ai", async () => setSite((await updateWebsite(site.id, { aiEnabled: v })).site))} />
                 </Row>
               ) : null}
