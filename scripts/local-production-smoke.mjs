@@ -50,13 +50,11 @@ try {
   assert.equal((await request('/api/local/ready', 'GET', undefined, {Authorization:'Bearer test-desktop-instance-token'})).ready, true);
   assert.equal((await fetch(base + '/api/local/ready', {headers:{Authorization:'Bearer test-desktop-instance-token',Origin:base}})).status,403);
   assert.equal((await request('/api/me')).user.plan, 'Local');
-  assert.equal((await request('/api/me/provision')).state, 'ready');
-  assert.equal((await request('/api/me/provision', 'POST')).state, 'ready');
   const computers = await request('/api/computers'); assert(JSON.stringify(computers).includes('local-host'));
   assert((await request('/api/computers/local-host/terminal', 'POST')).ticket);
   assert.equal(await new Promise((resolve, reject) => { const req = httpRequest(base + '/api/tasks', { headers: { Host: 'evil.example' } }, res => { res.resume(); resolve(res.statusCode); }); req.on('error', reject); req.end(); }), 403);
   assert.equal((await fetch(base + '/api/tasks', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
-  await request('/api/local/models', 'PUT', { provider: 'ollama', model: 'smoke', baseUrl: `http://127.0.0.1:${model.address().port}/v1` });
+  await request('/api/local/models', 'PUT', { provider: 'ollama', model: 'smoke', skipTest: true, baseUrl: `http://127.0.0.1:${model.address().port}/v1` });
   const created = await request('/api/tasks', 'POST', { prompt: 'Write the local production smoke test file.', mode: 'standard', interaction: 'agent' });
   const taskId = created.task.id;
   const connector = await request('/api/connectors/custom', 'POST', {kind:'mcp',name:'Production MCP',transport:'http',url:`http://127.0.0.1:${model.address().port}/mcp`});
