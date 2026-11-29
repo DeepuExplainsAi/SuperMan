@@ -62,7 +62,7 @@ async function resolve(session: Session): Promise<Connection> {
   const orgoKey = openSafe(account?.orgoKeyEnc ?? null);
   const computer: ComputerConfig | null =
     account?.homeComputerId && orgoKey
-      ? { baseUrl: (process.env.ORGO_API_BASE?.trim() || "https://www.orgo.ai/api").replace(/\/+$/, ""), computerId: account.homeComputerId, token: orgoKey }
+      ? { baseUrl: (process.env.ORGO_API_BASE?.trim() || "").replace(/\/+$/, ""), computerId: account.homeComputerId, token: orgoKey }
       : null;
   const orgo = orgoKey ? { apiKey: orgoKey, workspaceId: account?.workspaceId ?? session.workspaceId ?? null } : null;
   // The dev user: whatever their account names, the env setup for the rest (and the mock without either).
