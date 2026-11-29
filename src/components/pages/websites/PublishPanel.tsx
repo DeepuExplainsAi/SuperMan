@@ -9,7 +9,6 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/components/ui/cn";
 import { toast } from "@/components/ui/toast";
-import { brand } from "@/config/brand";
 import { listCheckpoints, publishWebsite, rollbackTo, screenshotUrl, setVisibility, timeAgo, unpublishWebsite, updateWebsite } from "@/lib/websites/client";
 import { VISIBILITY_LABELS, type SiteCheckpoint, type SiteVisibility, type Website } from "@/lib/websites/types";
 

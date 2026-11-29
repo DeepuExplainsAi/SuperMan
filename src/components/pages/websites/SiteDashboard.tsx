@@ -15,7 +15,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/components/ui/cn";
 import { toast } from "@/components/ui/toast";
-import { brand } from "@/config/brand";
 import { copyWebsite, deleteWebsite, downloadCode, editInNewTask, getDomains, getWebsite, startPreview, stopPreview, timeAgo, updateWebsite } from "@/lib/websites/client";
 import type { PreviewState, Website } from "@/lib/websites/types";
 import { PageShell } from "../ui";

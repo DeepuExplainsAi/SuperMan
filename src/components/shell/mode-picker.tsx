@@ -7,8 +7,7 @@
  * The fourth mode ("bring your own model key") is shown only when it is real: Orgo reports that the user's agent
  * calls Claude with their own Anthropic key from Orgo Secrets (model usage billed by Anthropic, not Orgo credits).
  */
-import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect } from "react";
 import { brand, type ModeId } from "@/config/brand";
 import { EFFORTS, SPEEDS, useComposerHydration, useComposerStore } from "@/components/composer/store";
 import { ProBadge } from "@/components/ui/badge";
