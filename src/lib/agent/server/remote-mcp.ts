@@ -7,7 +7,7 @@
  * (`/api/desktops/{id}/proxy/<bash|screenshot|click|type|key|scroll>`).
  *
  * Every tool takes `target`: a random per-task handle. The credential for that handle lives in
- * `~/.openman/targets/<handle>.json` (mode 600) only while the task runs; the relay writes it before a run
+ * `~/.superman/targets/<handle>.json` (mode 600) only while the task runs; the relay writes it before a run
  * and deletes it when the run ends. The remote profile has no local terminal, file, browser, code or
  * computer-use tools, so nothing the model writes can read that file.
  *
@@ -16,11 +16,11 @@
 export const REMOTE_MCP_VERSION = "7";
 
 export const REMOTE_MCP_SOURCE = String.raw`#!/usr/bin/env python3
-# OpenMan remote computer tools (MCP over stdio). Version ${REMOTE_MCP_VERSION}.
+# SuperMan remote computer tools (MCP over stdio). Version ${REMOTE_MCP_VERSION}.
 import base64, json, os, re, sys, urllib.request, urllib.error
 
 import pwd
-TARGETS = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".openman", "targets")
+TARGETS = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".superman", "targets")
 HANDLE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 
 def load(target):
@@ -228,14 +228,14 @@ export function remoteSetupScript(): string {
 command -v hermes >/dev/null || { echo "OM_SETUP missing=hermes"; exit 0; }
 umask 077
 fresh=0
-mkdir -p "$HOME/.openman/targets"
-chmod 700 "$HOME/.openman" "$HOME/.openman/targets"
-S="$HOME/.openman/omtarget.py"
+mkdir -p "$HOME/.superman/targets"
+chmod 700 "$HOME/.superman" "$HOME/.superman/targets"
+S="$HOME/.superman/omtarget.py"
 echo '${source}' | base64 -d > "$S.new"
 if cmp -s "$S.new" "$S"; then rm -f "$S.new"; else mv "$S.new" "$S"; fresh=1; fi
 P="$HOME/.hermes/profiles/${REMOTE_PROFILE}"
 if [ ! -d "$P" ]; then
-  hermes profile create ${REMOTE_PROFILE} --clone --no-alias --description "OpenMan: works on the computer a task was given, through the omtarget tools" >/dev/null 2>&1
+  hermes profile create ${REMOTE_PROFILE} --clone --no-alias --description "SuperMan: works on the computer a task was given, through the omtarget tools" >/dev/null 2>&1
   fresh=1
 fi
 grep -v '^API_SERVER_\\(KEY\\|ENABLED\\)=' "$P/.env" > "$P/.env.new" || true

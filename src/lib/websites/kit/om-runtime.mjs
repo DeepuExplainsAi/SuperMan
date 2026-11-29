@@ -1,4 +1,4 @@
-// OpenMan site runtime: env file, static files, analytics, scheduled jobs, preview inspector.
+// SuperMan site runtime: env file, static files, analytics, scheduled jobs, preview inspector.
 // No dependencies (Node 22+: node:sqlite). Used by the full-stack template's server.mjs and by static-serve.mjs.
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
@@ -117,7 +117,7 @@ export function serveStatic(root, req, res) {
 export function serveInspector(req, res) {
   if (PUBLISHED || !(req.url || "").startsWith("/__om/inspector.js")) return false;
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const candidates = [path.join(process.env.OPENMAN_SITE_KIT || path.join(homedir(), ".openman", "site-kit"), "inspector.js"), path.join(here, "inspector.js")];
+  const candidates = [path.join(process.env.SUPERMAN_SITE_KIT || path.join(homedir(), ".superman", "site-kit"), "inspector.js"), path.join(here, "inspector.js")];
   const file = candidates.find((f) => fs.existsSync(f));
   res.writeHead(file ? 200 : 404, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" });
   res.end(file ? fs.readFileSync(file) : "");
@@ -128,10 +128,10 @@ export function serveInspector(req, res) {
 
 const BOT = /bot|crawl|spider|slurp|preview|monitor|curl|wget|python-requests|headless|lighthouse|uptime/i;
 
-/** Page-view logging for the published site, into `<site>/.openman/analytics.db`. No cookies, no third party. */
+/** Page-view logging for the published site, into `<site>/.superman/analytics.db`. No cookies, no third party. */
 export function createAnalytics(siteDir) {
   if (!PUBLISHED) return () => undefined;
-  const dir = path.join(siteDir, ".openman");
+  const dir = path.join(siteDir, ".superman");
   fs.mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(path.join(dir, "analytics.db"));
   db.exec("PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS hits (ts INTEGER NOT NULL, day TEXT NOT NULL, path TEXT NOT NULL, source TEXT, visitor TEXT NOT NULL); CREATE INDEX IF NOT EXISTS hits_day ON hits(day);");
@@ -218,13 +218,13 @@ export function cronMatches(expr, d) {
 }
 
 /**
- * Runs the jobs in `<site>/.openman/schedules.json` ([{ id, name, cron, command, enabled }]) inside the published
- * site's process, in the site folder, with the site's env and SITE_URL. History: `.openman/cron-runs.jsonl`.
+ * Runs the jobs in `<site>/.superman/schedules.json` ([{ id, name, cron, command, enabled }]) inside the published
+ * site's process, in the site folder, with the site's env and SITE_URL. History: `.superman/cron-runs.jsonl`.
  */
 export function startCron(siteDir, port) {
   if (!PUBLISHED) return;
-  const file = path.join(siteDir, ".openman", "schedules.json");
-  const runsFile = path.join(siteDir, ".openman", "cron-runs.jsonl");
+  const file = path.join(siteDir, ".superman", "schedules.json");
+  const runsFile = path.join(siteDir, ".superman", "cron-runs.jsonl");
   const running = new Set();
   let lastMinute = "";
   const record = (entry) => {
@@ -270,8 +270,8 @@ export function startCron(siteDir, port) {
       if (job.enabled !== false && cronMatches(job.cron, now)) run(job);
     }
   };
-  // "Run now" requests: `.openman/cron-now/<job id>` files, picked up within 5 s.
-  const nowDir = path.join(siteDir, ".openman", "cron-now");
+  // "Run now" requests: `.superman/cron-now/<job id>` files, picked up within 5 s.
+  const nowDir = path.join(siteDir, ".superman", "cron-now");
   const pollNow = () => {
     let names = [];
     try {

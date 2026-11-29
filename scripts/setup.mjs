@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Organic Intelligence, Inc.
 //
-// First-time setup for a self-hosted OpenMan.
+// First-time setup for a self-hosted SuperMan.
 //   node scripts/setup.mjs                 create .env.local from .env.example if missing, generate the app secrets that
 //                                          are missing, print the SQL that registers the database secret, check values
 //   node scripts/setup.mjs --check         only check; change nothing
@@ -118,16 +118,16 @@ if (env.APP_PUBLIC_URL?.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.
   warnings.push("APP_PUBLIC_URL uses http on a non-local host. Serve the app over https in production.");
 }
 if (env.NEXT_PUBLIC_AUTH_DISABLED) {
-  warnings.push("NEXT_PUBLIC_AUTH_DISABLED is no longer read. Use OPENMAN_DEV_BYPASS=1 for the development bypass.");
+  warnings.push("NEXT_PUBLIC_AUTH_DISABLED is no longer read. Use SUPERMAN_DEV_BYPASS=1 for the development bypass.");
 }
-if (/^(1|true|yes|on)$/i.test(env.OPENMAN_DEV_BYPASS ?? "")) {
-  warnings.push("OPENMAN_DEV_BYPASS=1: sign-in is skipped under `npm run dev`. A production server with it set refuses to start.");
+if (/^(1|true|yes|on)$/i.test(env.SUPERMAN_DEV_BYPASS ?? "")) {
+  warnings.push("SUPERMAN_DEV_BYPASS=1: sign-in is skipped under `npm run dev`. A production server with it set refuses to start.");
   for (const name of ["ORGO_API_KEY", "ORGO_COMPUTER_ID", "HERMES_BASE_URL", "HERMES_API_KEY"]) {
     if (!env[name]) warnings.push(`${name} is not set; the local development user needs it (see .env.example).`);
   }
 }
 if (env.SUPABASE_SERVICE_ROLE_KEY || /service_role|sb_secret_/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
-  problems.push("Do not use the Supabase service-role or secret key. OpenMan needs only the publishable key.");
+  problems.push("Do not use the Supabase service-role or secret key. SuperMan needs only the publishable key.");
 }
 const pairs = [
   ["AGENTMAIL_API_KEY", "AGENTMAIL_WEBHOOK_SECRET", "agent email"],

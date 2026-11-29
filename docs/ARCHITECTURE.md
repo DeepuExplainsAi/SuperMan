@@ -1,11 +1,11 @@
 # Architecture
 
-OpenMan is a Next.js app that turns a person's Orgo account into an autonomous agent workspace. It keeps very little
+SuperMan is a Next.js app that turns a person's Orgo account into an autonomous agent workspace. It keeps very little
 infrastructure of its own: compute, the agent runtime, models and billing all live in the user's Orgo account, and the
 app adds the product around them.
 
 ```
- Browser ──HTTPS──▶ OpenMan (Next.js, any Node host) ──▶ Supabase (app data, server-only access)
+ Browser ──HTTPS──▶ SuperMan (Next.js, any Node host) ──▶ Supabase (app data, server-only access)
                       │        ▲
                       │        └── scheduler worker (POST /api/cron/tick every minute)
                       │
@@ -17,9 +17,9 @@ app adds the product around them.
 ## Principles
 
 1. **It is an Orgo product.** A signed-in user is an Orgo user, and everything runs on that user's own Orgo account:
-   their computers, their credits, their plan. OpenMan keeps no second billing system.
+   their computers, their credits, their plan. SuperMan keeps no second billing system.
 2. **Reuse Orgo before building.** Connectors, skills, schedules, preview URLs, files, terminal, metrics and backups
-   come from Orgo's API. OpenMan builds only what Orgo does not have.
+   come from Orgo's API. SuperMan builds only what Orgo does not have.
 3. **Offer only what works.** The UI never shows an option that is disabled or unavailable for the deployment.
 4. **The server is the only database client.** Browsers never talk to Supabase.
 
@@ -31,13 +31,13 @@ phone) can act for the user, and sets an encrypted, HttpOnly session cookie (`SE
 carries the Orgo credential. See the README's "Sign in with Orgo" section for the flow and its settings.
 
 There are two ways in, and both end in the same place (`src/lib/session/sign-in.ts`): Orgo's device approval flow
-(`/api/auth/orgo/start` and `/poll`; Orgo hands over a key it minted for OpenMan) or a pasted Orgo API key
+(`/api/auth/orgo/start` and `/poll`; Orgo hands over a key it minted for SuperMan) or a pasted Orgo API key
 (`/api/auth/orgo/key`). The key is checked with Orgo (`identify.ts`; a workspace-scoped key is accepted only when its
-workspace has a single member), stored sealed, and the workspace OpenMan works in is remembered on the account
-(`/api/me/workspaces`). Local sign-in (`OPENMAN_LOCAL_SIGNIN=1`) is the pasted-key path with this machine's
+workspace has a single member), stored sealed, and the workspace SuperMan works in is remembered on the account
+(`/api/me/workspaces`). Local sign-in (`SUPERMAN_LOCAL_SIGNIN=1`) is the pasted-key path with this machine's
 `ORGO_API_KEY`, offered only on a loopback-bound server (`bypass.ts`).
 
-For local development, `OPENMAN_DEV_BYPASS=1` turns the session into a development user built from `ORGO_API_KEY` in
+For local development, `SUPERMAN_DEV_BYPASS=1` turns the session into a development user built from `ORGO_API_KEY` in
 `.env.local`. It works only under `next dev` for loopback requests; a production server with it set refuses to start.
 
 Optional gates: `INVITE_GATE=1` admits only people on an invite list stored in the database (the first account to sign
@@ -59,7 +59,7 @@ One Supabase project per environment, created by the operator, with the schema i
   Security and operations: `revocations` (kept when an account is deleted), `usage_counters` (caps for
   operator-paid vendors, `src/config/usage-limits.ts`), `invites`, `ops_events`, `ops_heartbeats`, `ops_alerts`,
   `task_costs`.
-- Large task files stay on the user's computer; the app keeps a local cache under `OPENMAN_DATA_DIR` (default
+- Large task files stay on the user's computer; the app keeps a local cache under `SUPERMAN_DATA_DIR` (default
   `.data/`).
 
 ## Compute and the agent
@@ -68,7 +68,7 @@ One Supabase project per environment, created by the operator, with the schema i
   existing computer they pick.
 - **Provisioning** (`src/lib/provision`) runs through the Orgo API as that user. It is idempotent, resumable and
   versioned: Orgo's agent setup (Hermes calls Claude through Orgo's model proxy, billed to the workspace owner), then
-  OpenMan's own steps: enable the Hermes API server with a per-computer key and the needed toolsets, register the
+  SuperMan's own steps: enable the Hermes API server with a per-computer key and the needed toolsets, register the
   automations and task tools, re-apply the user's custom connectors, and publish the API through an Orgo app URL.
   Bumping a step's version re-runs just that step for every user on their next visit.
 - **Runs**: the relay (`src/lib/agent/server/relay.ts`) talks to Hermes on that computer (`/v1/runs`, the event
@@ -94,7 +94,7 @@ users to Orgo's billing page to change plan.
 | Website previews and publishing | Orgo app URLs on the user's computer |
 | Files, terminal, metrics, backups, resize | Orgo computer APIs |
 
-## Built by OpenMan
+## Built by SuperMan
 
 Projects and knowledge, task sharing and collaboration, the automations engine and run history, website building and
 hosting on the user's computer, agent email (AgentMail), agent phone (AgentPhone), voice input and meeting notes

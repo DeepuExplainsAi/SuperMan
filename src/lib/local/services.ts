@@ -16,7 +16,7 @@ export function mintDesktopTicket(interactive: boolean): string {
 
 const globalServices = globalThis as typeof globalThis & { __localServices?: Promise<Server> };
 export function desktopToken(): string {
-  return process.env.OPENMAN_DESKTOP_TOKEN ??= randomBytes(32).toString("hex");
+  return process.env.SUPERMAN_DESKTOP_TOKEN ??= randomBytes(32).toString("hex");
 }
 
 /** Loopback-only terminal bridge. Browser origins are rejected; only the authenticated Next proxy connects. */

@@ -23,7 +23,7 @@ const VIA_TEXT: Record<string, string> = {
   device: "Approved in your Orgo account",
   api_key: "Signed in with an Orgo API key",
   local: "Signed in with this computer's Orgo key (local sign-in)",
-  dev: "Development sign-in (OPENMAN_DEV_BYPASS)",
+  dev: "Development sign-in (SUPERMAN_DEV_BYPASS)",
 };
 
 interface DisconnectResult {

@@ -69,7 +69,7 @@ await step("references: + > Recent tasks adds a chip to the message", async () =
   return ok && (await p.has(`[data-ref-chip="${chatId}"]`));
 });
 await step("references: the agent reads the referenced task through the task tools", async () => {
-  await p.click('textarea[aria-label="Follow up with OpenMan"]', 200);
+  await p.click('textarea[aria-label="Follow up with SuperMan"]', 200);
   await p.type("Using your omtools task tools on the task I referenced, what number did it answer? Reply with just the number.");
   await p.press("Enter");
   await sleep(2500);

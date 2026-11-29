@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 Organic Intelligence, Inc.
 --
--- OpenMan database baseline for a new Supabase project.
+-- SuperMan database baseline for a new Supabase project.
 --
 -- Access model: only the app server talks to the database. It uses the publishable key plus the header
 -- `x-om-secret: $APP_DB_SECRET`. Row-level security admits a request only when private.is_server() is true: the

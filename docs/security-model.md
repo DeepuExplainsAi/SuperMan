@@ -1,6 +1,6 @@
 # Security model
 
-How OpenMan protects users and their data, and the limits of that protection. To report a vulnerability, see
+How SuperMan protects users and their data, and the limits of that protection. To report a vulnerability, see
 [SECURITY.md](../SECURITY.md).
 
 ## Trust boundaries
@@ -47,7 +47,7 @@ How OpenMan protects users and their data, and the limits of that protection. To
 - Sign-in starts are rate limited per client address and globally, below Orgo's own limit, using the address appended
   by the trusted proxy (`TRUSTED_PROXY_HOPS`).
 - After sign-in, only same-origin relative paths are honoured as the return location.
-- The local development identity (`OPENMAN_DEV_BYPASS=1`) works only under `next dev` and only for loopback requests;
+- The local development identity (`SUPERMAN_DEV_BYPASS=1`) works only under `next dev` and only for loopback requests;
   a production server with it set refuses to start. `npm run dev` binds to 127.0.0.1.
 
 ## Requests

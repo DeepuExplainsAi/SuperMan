@@ -516,7 +516,7 @@ export function planLabel(tier: string | null | undefined): string {
   }
 }
 
-/** Upgrade tiers Orgo sells, by the names OpenMan shows. */
+/** Upgrade tiers Orgo sells, by the names SuperMan shows. */
 export const UPGRADE_TIERS = { starter: "hacker_v2", growth: "startup_v2", scale: "scale_v2" } as const;
 
 /** The orgo.ai page that opens Plan & billing with that plan marked. Never call `/api/checkout` with a key: it charges at once. */

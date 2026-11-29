@@ -143,7 +143,7 @@ export async function checkUrl(raw: string | URL, opts: { allowPrivate?: boolean
   const host = url.hostname.replace(/^\[|\]$/g, "");
   // A deliberately narrow opt-in for owner-configured desktop services, not a general private-network bypass.
   // Default URL fetches retain the existing SSRF policy, including in desktop mode.
-  const mode = process.env.OPENMAN_LOCAL_MODE?.trim().toLowerCase();
+  const mode = process.env.SUPERMAN_LOCAL_MODE?.trim().toLowerCase();
   const desktop = ["1", "true", "yes"].includes(mode || "") || (!mode && !process.env.NEXT_PUBLIC_SUPABASE_URL);
   const localLoopback = !!opts.allowLocalLoopback && desktop && ["127.0.0.1", "::1", "localhost"].includes(host.toLowerCase());
   let addrs: { address: string; family: number }[];

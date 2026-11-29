@@ -83,7 +83,7 @@ export function CreateProjectModal({ onCreated, stay = false }: { onCreated?: (p
       const project = await createProject({ name: trimmed, folder: folder.trim(), computer });
       const draft: ProjectDraft = { id: project.id, name: project.name, instructions: project.instructions, folder: project.folder, computer: project.computer ?? undefined };
       onCreated?.(draft);
-      window.dispatchEvent(new CustomEvent("openman:project-created", { detail: draft }));
+      window.dispatchEvent(new CustomEvent("superman:project-created", { detail: draft }));
       close();
       if (stay) toast(`Project “${project.name}” created`, "success");
       else router.push(`${projectHref(project.id)}?created=1`);

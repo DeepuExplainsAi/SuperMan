@@ -4,8 +4,8 @@
 
 import { useEffect } from "react";
 
-const EPOCH_KEY = "openman:epoch";
-const OWNED_PREFIXES = ["openman:", "om."];
+const EPOCH_KEY = "superman:epoch";
+const OWNED_PREFIXES = ["superman:", "om."];
 const OWNED_KEYS = ["composer-prefs"];
 
 function owned(key: string): boolean {

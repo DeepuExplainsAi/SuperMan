@@ -9,7 +9,7 @@ import { isAuthDisabled } from "@/lib/supabase/config";
 /**
  * GET /api/auth/session: who is signed in (cookie only, no Orgo call).
  * `{ session: Session | null, authDisabled, localSignIn }`: `authDisabled` is the development bypass
- * (`OPENMAN_DEV_BYPASS=1`, `next dev` only); `localSignIn` is true when this request may use local sign-in.
+ * (`SUPERMAN_DEV_BYPASS=1`, `next dev` only); `localSignIn` is true when this request may use local sign-in.
  */
 export async function GET() {
   const h = await headers();

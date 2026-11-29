@@ -21,7 +21,7 @@ export async function setBrowserPersistence(persist: boolean): Promise<void> {
   await fs.writeFile(preference(), JSON.stringify({ persist }), { mode: 0o600 });
 }
 export function browserExecutable(): string | undefined {
-  const candidates = [process.env.OPENMAN_BROWSER_EXECUTABLE,
+  const candidates = [process.env.SUPERMAN_BROWSER_EXECUTABLE,
       ...(process.platform === "win32" ? [join(process.env.PROGRAMFILES || "C:\\Program Files", "Google/Chrome/Application/chrome.exe"), join(process.env.PROGRAMFILES || "C:\\Program Files", "Microsoft/Edge/Application/msedge.exe")]
         : process.platform === "darwin" ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
           : ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/opt/google/chrome/chrome"])];
@@ -35,7 +35,7 @@ async function context(): Promise<BrowserContext> {
     if (!persistent) state.__nativeBrowserTemp = dir;
     const executablePath = browserExecutable();
     try {
-      const ctx = await chromium.launchPersistentContext(dir, { ...(executablePath ? { executablePath } : { channel: "chrome" }), headless: process.env.OPENMAN_BROWSER_HEADLESS === "1", env: hostEnvironment() as Record<string, string>, acceptDownloads: false, timeout: 20000, serviceWorkers: "block" });
+      const ctx = await chromium.launchPersistentContext(dir, { ...(executablePath ? { executablePath } : { channel: "chrome" }), headless: process.env.SUPERMAN_BROWSER_HEADLESS === "1", env: hostEnvironment() as Record<string, string>, acceptDownloads: false, timeout: 20000, serviceWorkers: "block" });
       // Browser network requests use the same DNS-pinned policy as server URL tools, including
       // redirects/subresources. A preflight HEAD alone would leave a DNS-rebinding gap.
       await ctx.route("**/*", async route => {
@@ -53,7 +53,7 @@ async function context(): Promise<BrowserContext> {
       await ctx.routeWebSocket("**/*", socket => socket.close({ code: 1008, reason: "Browser network isolation" }));
       ctx.on("close", () => { state.__nativeBrowser = undefined; });
       return ctx;
-    } catch { state.__nativeBrowser = undefined; throw new Error("Install Chrome, Chromium or Edge, or set OPENMAN_BROWSER_EXECUTABLE to its executable. No browser is downloaded automatically."); }
+    } catch { state.__nativeBrowser = undefined; throw new Error("Install Chrome, Chromium or Edge, or set SUPERMAN_BROWSER_EXECUTABLE to its executable. No browser is downloaded automatically."); }
   })();
 }
 export async function nativeBrowserState(): Promise<{ persist: boolean; browserOpen: boolean; sites: { site: string; cookies: number; lastUsed: null; logins: [] }[] }> {

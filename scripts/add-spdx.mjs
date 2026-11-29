@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Organic Intelligence, Inc.
 //
-// Adds a two-line SPDX licence header to OpenMan's own source files. Safe to re-run: a file that already has an
+// Adds a two-line SPDX licence header to SuperMan's own source files. Safe to re-run: a file that already has an
 // `SPDX-License-Identifier` line near the top is left alone.
 //   node scripts/add-spdx.mjs            add the header where it is missing
 //   node scripts/add-spdx.mjs --dry-run  list the files that would change, change nothing

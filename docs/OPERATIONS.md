@@ -1,6 +1,6 @@
 # Operator guide
 
-For whoever runs an OpenMan deployment. Deployment itself is in [deploy.md](deploy.md); the security design is in
+For whoever runs an SuperMan deployment. Deployment itself is in [deploy.md](deploy.md); the security design is in
 [security-model.md](security-model.md). Never paste a secret into a command line that is logged or shared: read it
 from a file into a variable instead.
 
@@ -73,7 +73,7 @@ There is no dump tooling in this repository; Supabase holds the backups.
 4. Re-apply any migration newer than the backup.
 5. Start the web process and the worker; `/api/health/deep` must return 200.
 
-Task files cached under `OPENMAN_DATA_DIR` on the app server are not in the database backup. Files on users' computers
+Task files cached under `SUPERMAN_DATA_DIR` on the app server are not in the database backup. Files on users' computers
 are covered by Orgo's own computer backups.
 
 ## Re-run provisioning after a setup change
@@ -106,7 +106,7 @@ update public.automations set enabled = false, paused_reason = 'Paused by the op
 
 ## Respond to a leaked credential
 
-- **An OpenMan API key** (Settings -> Developers): the user deletes it there. Operator, if the user cannot:
+- **An SuperMan API key** (Settings -> Developers): the user deletes it there. Operator, if the user cannot:
   `delete from public.api_keys where id = '<id>';` (check `last_used_at` first).
 - **A user's Orgo credential**: stored sealed; it leaks only if `APP_ENCRYPTION_KEY` leaks too. The user revokes it in
   their Orgo account settings. If `APP_ENCRYPTION_KEY` leaked, rotate it (above).

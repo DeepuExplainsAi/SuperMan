@@ -8,11 +8,11 @@ import { AdoptRefused, resetHomeComputer } from "@/lib/provision";
 import { encodeSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/session/cookie";
 
 /**
- * GET /api/me/workspaces: the Orgo workspaces this sign-in can see and the one OpenMan works in.
+ * GET /api/me/workspaces: the Orgo workspaces this sign-in can see and the one SuperMan works in.
  * `{ current, canSwitch, workspaces: [{ id, name, yours, role, ownerEmail, ownerPlan, computers, usable }] }`.
  * A workspace-scoped key sees only its own workspace (`canSwitch: false`).
  *
- * PUT /api/me/workspaces `{ workspaceId }`: OpenMan works in that workspace from now on (remembered on the account).
+ * PUT /api/me/workspaces `{ workspaceId }`: SuperMan works in that workspace from now on (remembered on the account).
  * The agent computer belongs to a workspace, so when it changes the agent computer link is dropped (the computer
  * itself is not touched and keeps running where it is) and the first-run screen sets one up in the new workspace.
  * Answers `{ current, reset }`.
@@ -36,7 +36,7 @@ export function PUT(req: NextRequest) {
     const target = (await orgo.workspaces()).find((w) => w.id === body.workspaceId);
     if (!target) throw new BadRequest("That workspace isn't one of yours on Orgo.", 404);
     const view = workspaceView(target, session.userId);
-    if (!view.usable) throw new BadRequest("You can only view that workspace, so OpenMan can't set up a computer there.", 403);
+    if (!view.usable) throw new BadRequest("You can only view that workspace, so SuperMan can't set up a computer there.", 403);
     const account = await getAccount(session.userId);
     let reset = false;
     if (account?.workspaceId !== target.id) {

@@ -4,7 +4,7 @@
 
 /**
  * Settings > Account: name, plan and credit balance (the user's Orgo account, from `/api/me`), the linked Orgo account
- * and the workspace OpenMan works in (switchable, `PUT /api/me/workspaces`), "manage on Orgo" links, sign-in email
+ * and the workspace SuperMan works in (switchable, `PUT /api/me/workspaces`), "manage on Orgo" links, sign-in email
  * (managed by Orgo), user id, delete account. The display name is saved with `PATCH /api/account`.
  */
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +17,7 @@ import { reloadAccount, useAccount, type MeOrgo } from "../useAccount";
 import { Avatar, Button, Card, HelpGlyph, LINK_BUTTON, Pane, SelectBox, TextInput, cn, useCopy } from "../ui";
 
 const ORGO_PROFILE_URL = "https://www.orgo.ai/settings/profile";
-const READY_KEY = "openman:home-ready";
+const READY_KEY = "superman:home-ready";
 
 interface WorkspaceRow {
   id: string;
@@ -46,7 +46,7 @@ const VIA_LABEL: Record<MeOrgo["via"], string> = {
   dev: "development sign-in",
 };
 
-/** The linked Orgo account, the workspace OpenMan works in (with a switcher) and links to manage both on orgo.ai. */
+/** The linked Orgo account, the workspace SuperMan works in (with a switcher) and links to manage both on orgo.ai. */
 function OrgoAccountSection({ orgo, email, hasComputer }: { orgo: MeOrgo; email: string; hasComputer: boolean }) {
   const [list, setList] = useState<{ current: string | null; canSwitch: boolean; workspaces: WorkspaceRow[] } | null>(null);
   const [pick, setPick] = useState<string | null>(null);

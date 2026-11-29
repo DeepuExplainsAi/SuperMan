@@ -5,9 +5,9 @@ import { workspaceDir, appDataDir } from "./paths";
 /** Do not expose application credentials to arbitrary shell commands or generated websites. */
 export function hostEnvironment(): NodeJS.ProcessEnv {
   const env = { ...process.env };
-  for (const key of Object.keys(env)) if (/^(?:APP_DB_SECRET|APP_ENCRYPTION_KEY|SESSION_SECRET|CRON_SECRET|OPENMAN_.*TOKEN|ELECTRON_RUN_AS_NODE)$/.test(key)) delete env[key];
-  env.OPENMAN_HOME = workspaceDir();
-  env.OPENMAN_GENERATOR_HOME = join(appDataDir(), ".openman");
+  for (const key of Object.keys(env)) if (/^(?:APP_DB_SECRET|APP_ENCRYPTION_KEY|SESSION_SECRET|CRON_SECRET|SUPERMAN_.*TOKEN|ELECTRON_RUN_AS_NODE)$/.test(key)) delete env[key];
+  env.SUPERMAN_HOME = workspaceDir();
+  env.SUPERMAN_GENERATOR_HOME = join(appDataDir(), ".superman");
   return env;
 }
 export function runProgram(command: string, args: string[], options: { cwd?: string; timeoutMs?: number } = {}): Promise<{ output: string; exitCode: number }> {

@@ -19,7 +19,7 @@ if (taskId) {
   await step("Share: Private makes the link private again", async () => { await share(); await p.click('[role="radio"] >> 0', 600); return (await p.has("text~=only works for you")) && (await p.has("text=Copy link")); });
   await step("Share: Escape closes", async () => { await p.press("Escape"); return !(await dlg()); });
   await step("Share: outside click closes", async () => { await share(); await p.clickAt(400, 600); await sleep(500); return !(await dlg()); });
-  await p.eval(`localStorage.removeItem('openman:pref:share.tasks')`);
+  await p.eval(`localStorage.removeItem('superman:pref:share.tasks')`);
 } else check("Share: a finished task exists to test with", false);
 
 /* Personalization: page and Settings tab share one profile */
@@ -42,7 +42,7 @@ await step("Plugins: Connect Gmail opens the Gmail connector dialog", async () =
 await step("Plugins: Manage Connectors opens Settings > Connectors", async () => { await p.click("text=Manage Connectors", 900); const t = await p.eval(`document.querySelector('[role="dialog"]')?.innerText ?? ''`); await p.press("Escape"); return /Connectors[\s\S]*Browse Connectors/.test(t); });
 await step("Plugins: Create menu offers Custom MCP and Custom API; each opens the custom connector form", async () => { await p.click('[aria-label="Create"]', 500); const items = await p.eval(`[...document.querySelectorAll('[role="menuitem"]')].map(i => i.innerText.split('\\n')[0])`); await p.click('[role="menu"] [role="menuitem"] >> 0', 800); const t = await p.eval(`document.querySelector('[role="dialog"]')?.innerText ?? ''`); await p.press("Escape"); return items.includes("Custom MCP") && items.includes("Custom API") && /Add a custom connector/.test(t); });
 await step("Composer connectors menu lists Gmail (a switch once connected, Connect before)", async () => { await p.goto("/app", 3000); await p.click('[aria-label^="Connectors"]', 600); const t = await p.eval(`[...document.querySelectorAll('[role="dialog"]')].map(d => d.innerText).join(' ')`); await p.press("Escape"); return /Gmail/.test(t); });
-await p.eval(`['openman:pref:plugins.removedBuiltIns','openman:pref:connectors.added','composer-prefs'].forEach(k=>localStorage.removeItem(k))`);
+await p.eval(`['superman:pref:plugins.removedBuiltIns','superman:pref:connectors.added','composer-prefs'].forEach(k=>localStorage.removeItem(k))`);
 
 /* Prompt hand-off into the Home composer */
 await step("Websites: a template hands its prompt to Home", async () => { await p.goto("/app/websites", 3000); await p.click("text=Client Portal", 2200); return (await p.url()) === "/app" && (await val()).startsWith("Make a client portal"); });

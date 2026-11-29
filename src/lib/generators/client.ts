@@ -15,7 +15,7 @@ async function json<T>(res: Response): Promise<T> {
 
 /* ------------------------------------------------------------ availability */
 
-const STORAGE_KEY = "openman:generators";
+const STORAGE_KEY = "superman:generators";
 /** Until the computer has answered: what needs only the agent. Media generators wait for the real answer. */
 const DEFAULT: GeneratorAvailability[] = [
   { kind: "slides", available: true },

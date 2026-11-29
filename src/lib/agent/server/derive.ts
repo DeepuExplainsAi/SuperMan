@@ -81,7 +81,7 @@ function inheritedMeta(src: TaskRecord, id: string): ExtMeta {
     ...(m.references ? { references: m.references } : {}),
     ...(m.interaction ? { interaction: m.interaction } : {}),
     ...(m.fallbackModel ? { fallbackModel: m.fallbackModel } : {}),
-    sessionId: `openman-${id}`,
+    sessionId: `superman-${id}`,
     runId: null,
     queue: [],
     turns: m.turns,

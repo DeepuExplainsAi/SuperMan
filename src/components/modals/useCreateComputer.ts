@@ -29,7 +29,7 @@ export interface UseCreateComputer {
 }
 
 /** Fired on `window` once a computer exists; `detail` is the route's JSON response (`{ computer }`). */
-export const COMPUTER_CREATED_EVENT = "openman:computer-created";
+export const COMPUTER_CREATED_EVENT = "superman:computer-created";
 
 const ENDPOINT = "/api/computers";
 const NOT_ENABLED = `Cloud computers aren't switched on in this build yet (POST ${ENDPOINT} returned 404).`;

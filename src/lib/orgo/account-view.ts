@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Organic Intelligence, Inc.
 /**
- * What OpenMan shows about the person's Orgo account: the workspace it works in, who pays, whether setup can go ahead,
+ * What SuperMan shows about the person's Orgo account: the workspace it works in, who pays, whether setup can go ahead,
  * what a new agent computer costs (Orgo's prices from `plans.ts`) and the orgo.ai pages to manage it all. Server only.
  *
  * Setup needs a paid plan or bought credit. Orgo's code (`app/api/computers/route.ts`, "NO FREE TIER"): a Free
@@ -65,7 +65,7 @@ export interface BillingReadiness {
   /** The person's Orgo balance in cents, when Orgo tells this key (never for a workspace key or someone else's workspace). */
   balanceCents: number | null;
   payer: "you" | "owner";
-  /** True: setup can go ahead. False: it needs a plan or credit first. Null: OpenMan cannot tell (the owner pays). */
+  /** True: setup can go ahead. False: it needs a plan or credit first. Null: SuperMan cannot tell (the owner pays). */
   ready: boolean | null;
   /** True when setup can go ahead only on a small credit balance (no plan). */
   lowCredit: boolean;
@@ -82,7 +82,7 @@ export function billingReadiness(input: { tier: string | null | undefined; balan
   const base = { plan, paid, balanceCents: input.balanceCents, payer: input.payer, lowCredit: false };
   if (paid) return { ...base, ready: true, note: null };
   if (input.payer === "owner") return { ...base, ready: null, note: "The workspace owner is on Orgo's Free plan; they need a plan or credit before a computer can be added here." };
-  if (input.balanceCents === null) return { ...base, ready: null, note: "OpenMan can't read your balance with this key. Setup needs an Orgo plan or credit." };
+  if (input.balanceCents === null) return { ...base, ready: null, note: "SuperMan can't read your balance with this key. Setup needs an Orgo plan or credit." };
   if (input.balanceCents < HOUR_CENTS)
     return { ...base, ready: false, note: "Your Orgo account has no plan and no credit yet. The agent runs on a cloud computer that Orgo bills to a plan or to credit, so add one of them first." };
   return { ...base, ready: true, lowCredit: input.balanceCents < 500, note: input.balanceCents < 500 ? "You're on Orgo's Free plan with a little credit: the computer runs by the hour from it." : null };
@@ -119,7 +119,7 @@ export function newComputerQuote(tier: string | null | undefined): NewComputerQu
   };
 }
 
-/** The workspace OpenMan works in, plus who pays and whether setup can go ahead. Never throws for an Orgo refusal. */
+/** The workspace SuperMan works in, plus who pays and whether setup can go ahead. Never throws for an Orgo refusal. */
 export async function orgoAccountView(session: Session, orgo: OrgoClient, workspaceId: string | null) {
   if (isLocalMode()) return { keyScope: "account" as const, via: "local", workspace: { id: "local-workspace", name: "This Computer", yours: true, role: "owner", ownerEmail: session.email, ownerPlan: "Local", computers: 1, usable: true }, workspaceId: "local-workspace", tier: "Local", credits: null, billing: { plan: "Local", paid: false, balanceCents: null, payer: "you" as const, ready: true, lowCredit: false, note: null }, links: Object.fromEntries(Object.keys(ORGO_LINKS).map((key) => [key, "/app?settings=billing"])) as unknown as typeof ORGO_LINKS };
   const [ws, credits] = await Promise.all([
