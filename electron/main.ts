@@ -168,4 +168,13 @@ else {
   app.on("activate", () => openWorkspace());
   app.on("window-all-closed", () => { /* Tray keeps automations running. */ });
   app.on("before-quit", () => { quitting = true; backend?.kill(); });
+  // Do not let the application exit until the embedded backend has really stopped (SIGKILL after 4 s).
+  app.on("will-quit", (event) => {
+    const child = backend;
+    if (!child || child.exitCode !== null || child.signalCode) return;
+    event.preventDefault();
+    const force = setTimeout(() => child.kill("SIGKILL"), 4000);
+    child.once("exit", () => { clearTimeout(force); backend = undefined; app.quit(); });
+    child.kill();
+  });
 }
