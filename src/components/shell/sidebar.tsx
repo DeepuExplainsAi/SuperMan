@@ -44,7 +44,6 @@ import { SidebarGlyph, SidebarRowContent, sidebarRowClass } from "./sidebar-row"
 import { TaskDialogs } from "./task-menu";
 import { SharedTaskRows, SkeletonRows, TaskList, TaskRows, useMarkOpenTaskRead, useSharedTasks } from "./task-list";
 import { useMoveLegacySidebarPrefs, usePinnedTasks, useTasksStore, useTasksSync } from "./tasks-store";
-import { UpgradeCard } from "./upgrade-card";
 import { UserRow } from "./user-row";
 
 export const APP_HOME = "/app";
@@ -572,12 +571,6 @@ export function Sidebar() {
         </nav>
 
         <div className="relative flex shrink-0 flex-col items-start justify-center gap-[8px] bg-[var(--om-bg-sidebar)] p-[8px]">
-          {collapsed ? null : (
-            <>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[-20px] h-[24px] bg-[var(--om-bg-sidebar)] [mask-image:linear-gradient(180deg,transparent_0%,#000_100%)]" />
-              <UpgradeCard />
-            </>
-          )}
           <UserRow collapsed={collapsed} />
         </div>
       </div>

@@ -39,7 +39,6 @@ export const listMembers = (id: string) => fetch(`/api/tasks/${enc(id)}/members`
 export const inviteMember = (id: string, email: string) => post(`/api/tasks/${enc(id)}/members`, { email }).then((r) => j<{ member: TaskMemberInfo }>(r));
 export const removeMember = (id: string, email: string) => post(`/api/tasks/${enc(id)}/members`, { email }, "DELETE").then((r) => j<{ ok: true }>(r));
 /** Whether the user's agent uses their own Anthropic key from Orgo Secrets (no Orgo credits for model usage). */
-export const getModelKey = () => fetch("/api/tasks/model-key").then((r) => j<{ ownKey: boolean; model: string | null; manageUrl: string }>(r));
 
 /* ---- attachments: files go to the user's computer in parts of 8 MB (POST /api/tasks/uploads) ---- */
 export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;

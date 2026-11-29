@@ -1,34 +1,36 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Organic Intelligence, Inc.
-/** Frame for every marketing page: sticky header, promo banner, page content, footer and the sign-in modal. */
-import { Suspense, type ReactNode } from "react";
+/** Frame for the pages served beside the app (docs, download, legal): a plain header and footer, no account or sign-in. */
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { brand } from "@/config/brand";
 import { libreBaskerville } from "./fonts";
-import { InertLinkToasts } from "./inert-links";
-import { PromoBanner } from "./promo-banner";
-import { SignInModal } from "./sign-in-modal";
-import { SignInParamWatcher } from "./sign-in-param";
-import { SiteFooter } from "./site-footer";
-import { SiteHeader, type HeaderVariant } from "./site-header";
 
-export function MarketingShell({ variant = "site", children }: { variant?: HeaderVariant; children: ReactNode }) {
+const LINKS = [
+  { label: "Docs", href: "/docs" },
+  { label: "Download", href: "/download" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+];
+
+export function MarketingShell({ children }: { variant?: string; children: ReactNode }) {
   return (
     <div
       data-marketing-root=""
       className={`${libreBaskerville.variable} flex w-full flex-1 flex-col bg-[var(--om-bg)] font-sans text-[var(--om-text-1)] antialiased`}
     >
-      {/* The first screen fills at least the viewport, so the footer always starts below the fold. */}
-      <div className="flex min-h-dvh w-full shrink-0 flex-col">
-        <SiteHeader variant={variant} />
-        <PromoBanner />
-        {children}
-      </div>
-      <SiteFooter />
-      <SignInModal />
-      <InertLinkToasts />
-      {/* Reads the query string, so it sits behind its own boundary and the pages stay static. */}
-      <Suspense fallback={null}>
-        <SignInParamWatcher />
-      </Suspense>
+      <header className="flex h-16 w-full shrink-0 items-center justify-between px-6">
+        <Link href="/app" className="font-serif text-[20px]">{brand.name}</Link>
+        <nav className="flex gap-5 text-[14px]">
+          {LINKS.slice(0, 2).map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
+          <Link href="/app" className="font-medium">Open app</Link>
+        </nav>
+      </header>
+      <div className="flex min-h-dvh w-full flex-col">{children}</div>
+      <footer className="flex w-full shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--om-border)] px-6 py-6 text-[14px] text-[var(--om-text-3)]">
+        <span>{brand.name} is open source and runs on your computer.</span>
+        <nav className="flex gap-5">{LINKS.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}</nav>
+      </footer>
     </div>
   );
 }

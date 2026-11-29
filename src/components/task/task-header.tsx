@@ -127,19 +127,6 @@ export function TaskHeader({ taskId, title, mode, favorite, archived = false, mo
       <TaskModePicker mode={mode} />
 
       <div className="flex shrink-0 items-center gap-1">
-        {panelOpen ? (
-          <Tooltip label="Upgrade">
-            <button type="button" aria-label="Upgrade" onClick={() => open("upgrade-pro")} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--om-fill-accent)] text-[var(--om-text-accent)] outline-none transition-opacity hover:opacity-85 focus-visible:opacity-85">
-              <SparkleIcon size={16} />
-            </button>
-          </Tooltip>
-        ) : (
-          <button type="button" onClick={() => open("upgrade-pro")} className="flex h-8 shrink-0 cursor-pointer items-center gap-[6px] rounded-[10px] bg-[var(--om-fill-accent)] pe-[9px] ps-[8px] text-[14px] font-medium leading-5 text-[var(--om-text-accent)] outline-none transition-opacity hover:opacity-85 focus-visible:opacity-85">
-            <SparkleIcon size={16} />
-            Upgrade
-          </button>
-        )}
-
         {!owner ? null : panelOpen ? (
           <Tooltip label="Share">
             <button type="button" aria-label="Share" onClick={share} className={ICON_BUTTON}>
