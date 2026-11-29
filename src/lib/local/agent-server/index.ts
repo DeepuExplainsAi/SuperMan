@@ -24,6 +24,8 @@
  * keys when the user configures them in Settings. Offline inference requires a running local model server.
  */
 import { brand } from "@/config/brand";
+import { getModels, pickDefault, resolveModelForRun } from "../providers/models-live";
+import { isCliProvider, runCli, killAllCli, type CliConfig, type CliId } from "../providers/cli";
 import { browserTool } from "../browser";
 import { mcpRequest } from "../mcp";
 import { listCustomConnectors } from "@/lib/db/connectors";
@@ -102,7 +104,9 @@ function saveTranscript(sessionId: string, messages: Message[]): void {
 /* ---------------------------------------------------------------- model config */
 
 export interface ModelConfig {
-  provider: "ollama" | "lmstudio" | "openai" | "anthropic" | "gemini" | "openrouter" | "none";
+  provider: "ollama" | "lmstudio" | "openai" | "anthropic" | "gemini" | "openrouter" | CliId | "none";
+  /** Subscription CLI settings (`claude-code`, `codex`, `gemini-cli`, `custom-cli`); the CLI keeps its own login. */
+  cli?: CliConfig;
   baseUrl?: string;
   apiKey?: string;
   model: string;
@@ -125,8 +129,9 @@ export function loadModelConfig(): ModelConfig {
       // fall through
     }
   }
-  const providers = [ ["anthropic", "ANTHROPIC_API_KEY", "claude-sonnet-4-6"], ["openai", "OPENAI_API_KEY", "gpt-4.1"], ["gemini", "GEMINI_API_KEY", "gemini-2.5-flash"], ["openrouter", "OPENROUTER_API_KEY", "openai/gpt-4.1"] ] as const;
-  for (const [provider, key, model] of providers) if (process.env[key]) return { provider, apiKey: process.env[key], model: process.env.SUPERMAN_MODEL || model };
+  // Env-key seeding: the model is picked from the provider's live list at run time (see `executeRun`), not hardcoded.
+  for (const [provider, key] of [["anthropic", "ANTHROPIC_API_KEY"], ["openai", "OPENAI_API_KEY"], ["gemini", "GEMINI_API_KEY"], ["openrouter", "OPENROUTER_API_KEY"]] as const)
+    if (process.env[key]) return { provider, apiKey: process.env[key], model: process.env.SUPERMAN_MODEL || "auto" };
   return { provider: "none", model: "local" };
 }
 
@@ -339,7 +344,17 @@ async function executeRun(run: Run): Promise<void> {
     emit(run, "run.started", { session_id: run.sessionId });
     emit(run, "message", { role: "user", content: run.input });
 
+    if (cfg.provider !== "none" && (!cfg.model || cfg.model === "auto") && !isCliProvider(cfg.provider)) {
+      const list = await getModels({ provider: cfg.provider, baseUrl: cfg.baseUrl, apiKey: cfg.apiKey });
+      cfg.model = pickDefault(cfg.provider, list.models) ?? cfg.model;
+    }
+    if (cfg.provider !== "none" && cfg.model && cfg.model !== "local" && cfg.model !== "auto") {
+      const r = await resolveModelForRun(cfg.provider, cfg.model, cfg.baseUrl);
+      if (r.notice) { cfg.model = r.model; emit(run, "message.delta", { delta: `Notice: ${r.notice}\n\n` }); }
+    }
     if (cfg.provider === "none") throw new Error("No model configured. Open Settings → AI Models & Providers and select Ollama, LM Studio, or an API provider.");
+
+    if (isCliProvider(cfg.provider)) return await runCliProvider(run, cfg);
 
     // LLM-backed loop with tools.
     const messages: Message[] = [...(run.instructions ? [{ role: "system", content: run.instructions }] : []), ...repairTranscript(transcript(run.sessionId)).filter((message) => message.role !== "system"), { role: "user", content: run.input }];
@@ -400,6 +415,20 @@ async function executeRun(run: Run): Promise<void> {
       emit(run, "run.failed", { error: err instanceof Error ? err.message : String(err) });
     }
   }
+}
+
+/** Subscription CLI: the CLI does its own tool use; its events are mapped onto this run. */
+async function runCliProvider(run: Run, cfg: ModelConfig): Promise<void> {
+  const history = repairTranscript(transcript(run.sessionId)).filter((m) => m.role === "user" || m.role === "assistant").map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n\n").slice(-20_000);
+  const prompt = [run.instructions, history && `Conversation so far:\n${history}`, `User: ${run.input}`].filter(Boolean).join("\n\n");
+  const text = await runCli({
+    id: cfg.provider as CliId, cfg: cfg.cli, model: cfg.model && cfg.model !== "local" ? cfg.model : undefined, prompt,
+    cwd: workspaceDir(), readOnly: Boolean(run.readOnly), signal: run.controller.signal, emit: (event, data) => emit(run, event, data),
+  });
+  run.finalText = text;
+  saveTranscript(run.sessionId, [...transcript(run.sessionId), { role: "user", content: run.input }, { role: "assistant", content: text }]);
+  run.status = "completed";
+  emit(run, "run.completed", { output: run.finalText, usage: { input_tokens: 0, output_tokens: 0 } });
 }
 
 interface LLMReply {
@@ -623,6 +652,7 @@ function streamSSE(res: ServerResponse, req: IncomingMessage, run: Run): void {
 }
 
 export function stopAgentServer(): Promise<void> {
+  killAllCli();
   return new Promise((resolve) => {
     if (!agentState.server) return resolve();
     for (const run of runs.values()) if (run.status === "running") run.controller.abort();

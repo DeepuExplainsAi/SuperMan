@@ -26,6 +26,9 @@ export async function register() {
     await startAgentServer();
     await startHostServices();
     startScheduler();
+    const { startModelRefresh } = await import("@/lib/local/providers/models-live");
+    const { readLocalModelConfig } = await import("@/lib/db/local-models");
+    startModelRefresh(async () => (await readLocalModelConfig()) ?? null);
     const { restoreSiteServices } = await import("@/lib/local/site-supervisor");
     await restoreSiteServices();
   }
