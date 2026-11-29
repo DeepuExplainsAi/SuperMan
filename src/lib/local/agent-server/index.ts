@@ -25,6 +25,7 @@
  */
 import { brand } from "@/config/brand";
 import { getModels, pickDefault, resolveModelForRun } from "../providers/models-live";
+import { DEFAULT_BASE } from "../providers/endpoints";
 import { isCliProvider, runCli, killAllCli, type CliConfig, type CliId } from "../providers/cli";
 import { browserTool } from "../browser";
 import { mcpRequest } from "../mcp";
@@ -438,7 +439,8 @@ interface LLMReply {
 
 /** Call the configured model with the OpenAI-style tools protocol (Ollama, LM Studio, OpenAI, OpenRouter). */
 async function callLLM(cfg: ModelConfig, messages: Message[], signal: AbortSignal): Promise<LLMReply> {
-  const baseUrl = cfg.baseUrl || ({ ollama: "http://127.0.0.1:11434/v1", lmstudio: "http://127.0.0.1:1234/v1", openrouter: "https://openrouter.ai/api/v1", gemini: "https://generativelanguage.googleapis.com/v1beta/openai", anthropic: "https://api.anthropic.com/v1", openai: "https://api.openai.com/v1", none: "" }[cfg.provider]);
+  if (isCliProvider(cfg.provider) || cfg.provider === "none") throw new Error("This provider does not use the chat API.");
+  const baseUrl = cfg.baseUrl || DEFAULT_BASE[cfg.provider];
   if (cfg.provider === "anthropic") {
     const anthropicMessages = messages.filter((message) => message.role !== "system").map((message) => message.role === "tool"
       ? { role: "user", content: [{ type: "tool_result", tool_use_id: message.tool_call_id, content: message.content }] }

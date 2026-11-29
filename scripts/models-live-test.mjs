@@ -20,7 +20,7 @@ const server = createServer((req, res) => {
     if (url.endsWith('/models')) return res.end(JSON.stringify({ data: state.ids.map((id) => ({ id, pricing: id.endsWith(':free') ? { prompt: '0', completion: '0' } : { prompt: '0.001', completion: '0.002' } })) }));
     res.end('{}');
   };
-  state.slow ? setTimeout(reply, state.slow) : reply();
+  if (state.slow) setTimeout(reply, state.slow); else reply();
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;

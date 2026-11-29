@@ -103,7 +103,7 @@ function resolveCommand(id: CliId, cfg?: CliConfig): string | null {
 const ENV_ALLOW = /^(PATH|PATHEXT|HOME|USER|USERNAME|LOGNAME|SHELL|TERM|LANG|LANGUAGE|LC_[A-Z]+|TZ|TMPDIR|TEMP|TMP|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES(\(X86\))?|PROGRAMW6432|HOMEDRIVE|HOMEPATH|COMPUTERNAME|XDG_[A-Z_]+|HTTPS?_PROXY|NO_PROXY|ALL_PROXY|NODE_EXTRA_CA_CERTS|SSL_CERT_FILE|SSL_CERT_DIR|CLAUDE_CONFIG_DIR|CODEX_HOME|GEMINI_CLI_HOME|NO_COLOR|FORCE_COLOR)$/i;
 /** Environment for a CLI child: an allowlist, so app secrets and unrelated tokens never reach it. */
 export function scrubbedEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
+  const env = {} as NodeJS.ProcessEnv;
   for (const [k, v] of Object.entries(base)) if (v !== undefined && ENV_ALLOW.test(k)) env[k] = v;
   env.NO_COLOR = "1"; env.CI = "1";
   return env;
@@ -130,7 +130,7 @@ export function killTree(child: ChildProcess): void {
 export function killAllCli(): void { for (const c of live) killTree(c); }
 process.once("exit", killAllCli);
 
-function start(file: string, args: string[], cwd?: string, extraEnv?: NodeJS.ProcessEnv): ChildProcess {
+function start(file: string, args: string[], cwd?: string, extraEnv?: Record<string, string>): ChildProcess {
   const spec = launchSpec(file, args);
   const child = spawn(spec.file, spec.args, { cwd, env: { ...scrubbedEnv(), ...extraEnv }, stdio: ["pipe", "pipe", "pipe"], detached: !isWin, windowsHide: true, ...spec.options });
   live.add(child);
@@ -139,7 +139,7 @@ function start(file: string, args: string[], cwd?: string, extraEnv?: NodeJS.Pro
   return child;
 }
 
-export async function capture(file: string, args: string[], opts: { timeoutMs?: number; cwd?: string; env?: NodeJS.ProcessEnv } = {}): Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }> {
+export async function capture(file: string, args: string[], opts: { timeoutMs?: number; cwd?: string; env?: Record<string, string> } = {}): Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }> {
   return new Promise((resolve) => {
     let stdout = "", stderr = "", timedOut = false;
     let child: ChildProcess;
@@ -215,7 +215,7 @@ export interface InstallJob { state: "running" | "done" | "failed"; log: string[
 const jobs = ((globalThis as { __smInstall?: Map<string, InstallJob> }).__smInstall ??= new Map());
 export const installJob = (id: CliId): InstallJob | undefined => jobs.get(id);
 
-async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args: string[]; env?: NodeJS.ProcessEnv }> {
+async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args: string[]; env?: Record<string, string> }> {
   const sys = findOnPath("npm", (process.env.PATH ?? "").split(delimiter).concat(extraDirs()));
   if (sys) return { file: sys, args: [] };
   const root = join(cliInstallDir(), "_npm");

@@ -38,7 +38,7 @@ export async function fetchLiveModels(input: FetchInput): Promise<ModelEntry[]> 
   const p = provider as ApiProvider;
   validateBase(input.baseUrl, p);
   const base = (input.baseUrl || DEFAULT_BASE[p]).replace(/\/$/, "");
-  const bearer = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
+  const bearer: Record<string, string> = apiKey ? { Authorization: `Bearer ${apiKey}` } : {};
   switch (p) {
     case "ollama": {
       try {
