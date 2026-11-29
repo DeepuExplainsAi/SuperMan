@@ -5,12 +5,10 @@
 /** The Settings dialog: tab list on the left, one content pane per tab on the right. Open with `useUI().open("settings", { tab })`. */
 import { useMemo, useRef, useState, type ComponentType } from "react";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { useUI } from "@/lib/ui-store";
-import { ArrowUpRight, ChevronsUpDown, CircleDashed, CircleHelp, Search } from "lucide-react";
+import { ArrowUpRight, ChevronsUpDown, CircleHelp, Search } from "lucide-react";
 import { DEFAULT_SETTINGS_TAB, SETTINGS_GROUPS, normalizeSettingsTab, type SettingsTabId } from "./nav";
 import { Avatar, cn } from "./ui";
 import { useAccount } from "./useAccount";
-import AccountTab from "./tabs/Account";
 import ComputersTab from "./tabs/Computers";
 import ConnectorsTab from "./tabs/Connectors";
 import DataControlsTab from "./tabs/DataControls";
@@ -22,13 +20,10 @@ import MailAgentTab from "./tabs/MailAgent";
 import PersonalizationTab from "./tabs/Personalization";
 import PhoneTab from "./tabs/Phone";
 import ShortcutsTab from "./tabs/Shortcuts";
-import SignInSecurityTab from "./tabs/SignInSecurity";
 import SkillsTab from "./tabs/Skills";
 import LocalModels from "./tabs/LocalModels";
 
 const PANES: Record<SettingsTabId, ComponentType<Record<string, unknown>>> = {
-  account: AccountTab,
-  security: SignInSecurityTab,
   billing: LocalModels,
   general: GeneralTab,
   shortcuts: ShortcutsTab,
@@ -59,7 +54,6 @@ export function SettingsModal({ tab }: { tab?: unknown }) {
   const [query, setQuery] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const account = useAccount();
-  const open = useUI((s) => s.open);
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -72,7 +66,7 @@ export function SettingsModal({ tab }: { tab?: unknown }) {
     scroller.current?.scrollTo({ top: 0 });
   };
 
-  const Pane = account.plan === "Local" && (selected === "account" || selected === "billing") ? LocalModels : PANES[selected];
+  const Pane = PANES[selected];
   // "knowledge" (an alias of Personalization) opens that tab on its Knowledge section.
   const paneProps = selected === "personalization" && typeof tab === "string" && tab.toLowerCase() === "knowledge" && seenRequest === "personalization" ? { initialTab: "knowledge" } : {};
 
@@ -146,12 +140,6 @@ export function SettingsModal({ tab }: { tab?: unknown }) {
               <div className="h-px bg-[var(--om-border-tinted)]" />
             </div>
             <div className="flex flex-col gap-[2px]">
-              <button type="button" onClick={() => open("team-plan")} className={cn(NAV_ITEM, "hover:bg-[var(--om-fill-subtle)]")}>
-                <span className="text-[var(--om-icon-2)]">
-                  <CircleDashed size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-                </span>
-                <span className="truncate">Create a team</span>
-              </button>
               <a href="/docs" target="_blank" rel="noreferrer" className={cn(NAV_ITEM, "hover:bg-[var(--om-fill)]")}>
                 <span className="text-[var(--om-icon-2)]">
                   <CircleHelp size={16} strokeWidth={2} aria-hidden="true" className="shrink-0" />

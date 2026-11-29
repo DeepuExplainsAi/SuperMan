@@ -9,7 +9,6 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/components/ui/cn";
 import { toast } from "@/components/ui/toast";
-import { brand } from "@/config/brand";
 import { listCheckpoints, publishWebsite, rollbackTo, screenshotUrl, setVisibility, timeAgo, unpublishWebsite, updateWebsite } from "@/lib/websites/client";
 import { VISIBILITY_LABELS, type SiteCheckpoint, type SiteVisibility, type Website } from "@/lib/websites/types";
 
@@ -157,7 +156,7 @@ export function PublishPanel({ site, onChange, canPublish = true }: { site: Webs
       setBusy(null);
     }
   };
-  const toggle = async (patch: { autoPublish?: boolean; showBadge?: boolean }) => {
+  const toggle = async (patch: { autoPublish?: boolean }) => {
     try {
       onChange((await updateWebsite(site.id, patch)).site);
     } catch (err) {
@@ -180,10 +179,6 @@ export function PublishPanel({ site, onChange, canPublish = true }: { site: Webs
       <label className="flex items-center justify-between gap-[12px] py-[2px] text-[14px] text-[var(--om-text-1)]">
         Auto-publish when it is ready
         <Switch checked={site.autoPublish} onCheckedChange={(v) => void toggle({ autoPublish: v })} />
-      </label>
-      <label className="flex items-center justify-between gap-[12px] py-[2px] text-[14px] text-[var(--om-text-1)]">
-        Show “Made with {brand.name}” badge
-        <Switch checked={site.showBadge} onCheckedChange={(v) => void toggle({ showBadge: v })} />
       </label>
       {site.error && site.status !== "published" ? <p className="text-[12px] leading-[16px] text-[var(--om-danger)]">{site.error}</p> : null}
       <button

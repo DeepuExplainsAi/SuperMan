@@ -169,7 +169,7 @@ export function ShareModal({ taskId, url, title }: { taskId?: string; url?: stri
           </button>
         ))}
         <span className="flex-1" />
-        <a href="/features" target="_blank" rel="noreferrer" aria-label="About sharing" title="About sharing" className="flex items-center text-[var(--om-icon-3)] outline-none transition-colors hover:text-[var(--om-icon-2)] focus-visible:text-[var(--om-icon-2)]">
+        <a href="/docs" target="_blank" rel="noreferrer" aria-label="About sharing" title="About sharing" className="flex items-center text-[var(--om-icon-3)] outline-none transition-colors hover:text-[var(--om-icon-2)] focus-visible:text-[var(--om-icon-2)]">
           <CircleHelp size={16} strokeWidth={1.7} aria-hidden="true" />
         </a>
       </div>

@@ -18,7 +18,6 @@ import { getAccount } from "@/lib/db/accounts";
 import { OrgoClient, OrgoError, planLabel, type Method } from "@/lib/orgo/user-client";
 import { isAuthDisabled } from "@/lib/supabase/config";
 import { sessionsRevokedAt } from "@/lib/personalization/sessions";
-import { inviteGateOn, isAdmitted } from "./invites";
 import { SESSION_COOKIE, decodeSessionCookie } from "./cookie";
 import { isLocalMode, localWorkspaceId } from "@/lib/local/paths";
 import { localSession } from "./local";
@@ -148,8 +147,6 @@ export async function getSession(): Promise<Session | null> {
     if (decoded.session.dev || decoded.session.userId === DEV_USER_ID) return devUserEnabled() && (await devRequestAllowed()) ? devSession() : null;
     // "Sign out everywhere" refuses every cookie issued before it; a refused cookie is signed out (never the dev user).
     if (await revokedBefore(decoded.session.userId, decoded.issuedAt)) return null;
-    // Invite gate (staging): someone removed from the list loses access on their next request (cached briefly).
-    if (inviteGateOn() && !(await isAdmitted(decoded.session.userId, decoded.session.email))) return null;
     return decoded.session;
   }
   if (devUserEnabled() && (await devRequestAllowed())) return devSession();

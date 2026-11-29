@@ -16,7 +16,7 @@ export function GET(req: NextRequest, ctx: IdParams) {
   });
 }
 
-const patchSchema = z.object({ name: z.string().trim().min(1).max(80).optional(), autoPublish: z.boolean().optional(), showBadge: z.boolean().optional(), aiEnabled: z.boolean().optional() });
+const patchSchema = z.object({ name: z.string().trim().min(1).max(80).optional(), autoPublish: z.boolean().optional(), aiEnabled: z.boolean().optional() });
 
 /** PATCH /api/websites/[id]: rename, auto-publish, "Built with" badge, AI features in the built app. */
 export function PATCH(req: NextRequest, ctx: IdParams) {

@@ -33,7 +33,7 @@ export const websiteForTask = (taskId: string) =>
 /** "Build a website": the composer can call this instead of `createTask` when `isWebsitePrompt(prompt)` is true. */
 export const createWebsiteTask = (input: CreateTaskInput & { name?: string }) => fetch("/api/websites", json("POST", input)).then((r) => j<{ site: Website; task: TaskSummary }>(r));
 export const getWebsite = (id: string, sync: "1" | "0" | "force" = "1") => fetch(`${base(id)}?sync=${sync}`, { cache: "no-store" }).then((r) => j<SiteAndPreview>(r));
-export const updateWebsite = (id: string, patch: { name?: string; autoPublish?: boolean; showBadge?: boolean; aiEnabled?: boolean }) => fetch(base(id), json("PATCH", patch)).then((r) => j<{ site: Website }>(r));
+export const updateWebsite = (id: string, patch: { name?: string; autoPublish?: boolean; aiEnabled?: boolean }) => fetch(base(id), json("PATCH", patch)).then((r) => j<{ site: Website }>(r));
 export const deleteWebsite = (id: string) => fetch(base(id), { method: "DELETE" }).then((r) => j<{ ok: true }>(r));
 export const startPreview = (id: string) => fetch(`${base(id)}/preview`, { method: "POST" }).then((r) => j<SiteAndPreview>(r));
 export const stopPreview = (id: string) => fetch(`${base(id)}/preview`, { method: "DELETE" }).then((r) => j<{ site: Website }>(r));

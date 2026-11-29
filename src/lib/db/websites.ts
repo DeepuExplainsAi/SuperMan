@@ -67,7 +67,6 @@ export function toWebsite(r: WebsiteRow): Website {
     publishedUrl: r.published_url,
     visibility: r.visibility,
     autoPublish: r.auto_publish,
-    showBadge: r.show_badge,
     status: r.status,
     publishedAt: r.published_at ? iso(r.published_at) : null,
     publishedSha: meta.publishedSha ?? null,

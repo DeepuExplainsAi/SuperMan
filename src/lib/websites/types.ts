@@ -35,7 +35,6 @@ export interface Website {
   publishedUrl: string | null;
   visibility: SiteVisibility;
   autoPublish: boolean;
-  showBadge: boolean;
   status: SiteStatus;
   publishedAt: string | null;
   publishedSha: string | null;

@@ -7,10 +7,8 @@
  * The fourth mode ("bring your own model key") is shown only when it is real: Orgo reports that the user's agent
  * calls Claude with their own Anthropic key from Orgo Secrets (model usage billed by Anthropic, not Orgo credits).
  */
-import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect } from "react";
 import { brand, type ModeId } from "@/config/brand";
-import { getModelKey } from "@/lib/agent/client";
 import { EFFORTS, SPEEDS, useComposerHydration, useComposerStore } from "@/components/composer/store";
 import { ProBadge } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
@@ -49,51 +47,6 @@ function ModeItem({ id, selected, onSelect, keepOpen = false }: { id: ModeId; se
 
 const MODE_DIVIDER = "mx-[12px] my-[4px] h-px bg-[var(--om-border)]";
 
-type ModelKey = { ownKey: boolean; model: string | null; manageUrl: string };
-let modelKeyCache: Promise<ModelKey | null> | null = null;
-/** Orgo's answer on whether the agent uses the user's own Anthropic key, asked once per page load. */
-export function useModelKey(): ModelKey | null {
-  const [state, setState] = useState<ModelKey | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    modelKeyCache ??= getModelKey().catch(() => null);
-    void modelKeyCache.then((v) => {
-      if (!cancelled) setState(v);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return state;
-}
-
-/** The bring-your-own-key mode as Orgo delivers it: the agent already calls Claude with the key in the user's Orgo Secrets. */
-function FlexItem({ selected, onSelect, manageUrl }: { selected: boolean; onSelect: (id: ModeId) => void; manageUrl: string }) {
-  return (
-    <MenuItem onSelect={() => onSelect("flex")} className={MODE_ROW} data-mode-flex>
-      <span className="flex min-w-0 flex-1 flex-col items-start">
-        <span className="flex items-center gap-[6px] text-[14px] leading-[20px] text-[var(--om-text-1)]">
-          <span className="shrink-0 whitespace-nowrap">{brand.modes.flex.label}</span>
-          <span className="rounded-[4px] border border-[var(--om-border)] px-[5px] text-[11px] leading-[16px] text-[var(--om-text-2)]">Anthropic key</span>
-        </span>
-        <span className="text-[12px] leading-[16px] text-[var(--om-text-3)]">Claude runs on the Anthropic key saved in your Orgo Secrets. Anthropic bills that usage directly; no Orgo credits are spent.</span>
-        <a
-          href={manageUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(event) => event.stopPropagation()}
-          onPointerDown={(event) => event.stopPropagation()}
-          className="mt-[2px] inline-flex items-center gap-[2px] text-[12px] leading-[16px] text-[var(--om-text-accent)] hover:underline"
-        >
-          Change the key in Orgo
-          <ArrowUpRight size={12} aria-hidden="true" />
-        </a>
-      </span>
-      <span className="ms-auto flex w-[26px] shrink-0 items-center justify-end self-center">{selected ? <CheckIcon size={18} className="me-[8px] text-[var(--om-icon-1)]" /> : null}</span>
-    </MenuItem>
-  );
-}
-
 function OptionSection<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly { id: T; label: string }[]; onChange: (value: T) => void }) {
   return (
     <>
@@ -119,12 +72,10 @@ export function ModePicker({ className }: { className?: string }) {
   const setMode = useComposerStore((s) => s.setMode);
   const setEffort = useComposerStore((s) => s.setEffort);
   const setSpeed = useComposerStore((s) => s.setSpeed);
-  const modelKey = useModelKey();
-  const flexReal = modelKey?.ownKey === true;
-  // A stored "flex" from before is not offered when the user has no key of their own: fall back to the default.
+  // A stored "flex" from before is not offered: fall back to the default.
   useEffect(() => {
-    if (modelKey && !modelKey.ownKey && mode === "flex") setMode("standard");
-  }, [modelKey, mode, setMode]);
+    if (mode === "flex") setMode("standard");
+  }, [mode, setMode]);
 
   return (
     <Menu>
@@ -145,12 +96,6 @@ export function ModePicker({ className }: { className?: string }) {
         {PRIMARY_MODES.map((id) => (
           <ModeItem key={id} id={id} selected={mode === id} onSelect={setMode} keepOpen={id === "max"} />
         ))}
-        {flexReal ? (
-          <>
-            <MenuSeparator className={MODE_DIVIDER} />
-            <FlexItem selected={mode === "flex"} onSelect={setMode} manageUrl={modelKey.manageUrl} />
-          </>
-        ) : null}
         {mode === "max" ? (
           <>
             <OptionSection label="Effort" value={effort} options={EFFORTS} onChange={setEffort} />
