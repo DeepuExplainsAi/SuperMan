@@ -180,7 +180,7 @@ function keyToData(e: React.KeyboardEvent): string | null {
 
 type State = "idle" | "connecting" | "open" | "closed";
 
-export function WebTerminal({ computerId, className }: { computerId: string; className?: string }) {
+export function WebTerminal({ computerId, className, initialInput }: { computerId: string; className?: string; initialInput?: string }) {
   const screen = useRef(new Screen());
   const [view, setView] = useState<{ lines: string[]; row: number; col: number }>({ lines: [""], row: 0, col: 0 });
   const [state, setState] = useState<State>("idle");
@@ -239,6 +239,7 @@ export function WebTerminal({ computerId, className }: { computerId: string; cla
         sid.current = (JSON.parse((ev as MessageEvent).data) as { sid: string }).sid;
         setState("open");
         box.current?.focus();
+        if (initialInput) setTimeout(() => post({ data: initialInput }), 600);
       });
       es.addEventListener("output", (ev) => {
         const scr = screen.current;
@@ -260,7 +261,7 @@ export function WebTerminal({ computerId, className }: { computerId: string; cla
       setState("closed");
       setMessage("The request could not be sent. Check your connection and try again.");
     }
-  }, [computerId, measure]);
+  }, [computerId, measure, post, initialInput]);
 
   useEffect(() => {
     const start = setTimeout(() => void connect(), 0);
