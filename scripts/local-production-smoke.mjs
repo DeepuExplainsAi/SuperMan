@@ -29,7 +29,7 @@ try {
   await new Promise(r => model.listen(0, '127.0.0.1', r));
   backend = spawn(executable, ['--require', fileURLToPath(new URL('./offline-network-guard.cjs', import.meta.url)), join(serverRoot, 'server.js')], { cwd: serverRoot, env: {
     ...process.env, ...(values.executable ? { ELECTRON_RUN_AS_NODE: '1' } : {}), NODE_ENV: 'production', HOSTNAME: '127.0.0.1', PORT: String(port), SUPERMAN_LOCAL_MODE: defaultMode ? '' : '1', NEXT_PUBLIC_SUPABASE_URL: defaultMode ? '' : 'https://force-local-test.supabase.co',
-    SUPERMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_AGENT_PORT: '18642', SUPERMAN_WS_PORT: '18643', SUPERMAN_NETWORK_AUDIT: join(root, 'network-attempts'),
+    SUPERMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_AGENT_PORT: '18642', SUPERMAN_WS_PORT: '18643', SUPERMAN_NETWORK_AUDIT: join(root, 'network-attempts'), SUPERMAN_NETWORK_AUDIT_ALL: join(root, 'network-all'), SUPERMAN_NETWORK_BLOCK: '1',
   }, stdio: ['ignore', 'pipe', 'pipe'] });
   backend.stdout.on('data', data => { log = (log + data).slice(-20000); }); backend.stderr.on('data', data => { log = (log + data).slice(-20000); });
   const deadline = Date.now() + 90000;
@@ -87,7 +87,12 @@ try {
   const secrets = JSON.parse(await readFile(join(root, 'secrets.json'), 'utf8'));
   const tick = await request('/api/cron/tick', 'POST', undefined, { Authorization: `Bearer ${secrets.CRON_SECRET}` }); assert(Array.isArray(tick.fired));
   assert.equal(await readFile(join(root, 'network-attempts'), 'utf8').catch(() => ''), '', 'No Orgo/Supabase network attempts');
+  assert.equal(await readFile(join(root, 'network-all'), 'utf8').catch(() => ''), '', 'No outbound (non-loopback) connection of any kind with the network blocked');
+  for (const gone of ['/pricing', '/signin', '/waitlist', '/team', '/features', '/api/billing/usage', '/api/me/orgo']) assert.equal((await fetch(base + gone, { redirect: 'manual' })).status, 404, `${gone} is removed`);
+  const root302 = await fetch(base + '/', { redirect: 'manual' }); assert([307, 308].includes(root302.status) && root302.headers.get('location')?.endsWith('/app'), '/ opens the workspace');
+  for (const path of ['/app', '/download']) { const html = await (await fetch(base + path)).text(); assert(!/orgo\.ai|supabase\.co/i.test(html), `${path} page has no Orgo/Supabase reference`); }
   const page = await fetch(base + '/app'); assert(page.ok); assert(!page.headers.get('content-security-policy')?.includes('upgrade-insecure-requests'));
+  assert(!/orgo|elevenlabs/i.test((page.headers.get('content-security-policy') || '')), 'local CSP has no cloud hosts');
   console.log(`PASS production ${defaultMode ? 'default-local' : 'forced-local with remote Supabase configured'} offline boot, ` + ' auto-session, provisioning, computers, terminal ticket, CSRF/Host checks, UI task relay, real scheduler tick, production loopback MCP connector, authenticated readiness, native media capability detection, zero cloud attempts');
 } catch (error) { console.error(log); throw error; }
 finally {

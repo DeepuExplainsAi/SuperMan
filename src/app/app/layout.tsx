@@ -3,7 +3,6 @@
 import { Suspense, type ReactNode } from "react";
 import { ModalHost } from "@/components/modals/host";
 import { EpochGuard } from "@/components/shell/epoch-guard";
-import { SetupGate } from "@/components/shell/setup-gate";
 import { Sidebar, SidebarFallback } from "@/components/shell/sidebar";
 import { LinkGuard } from "@/components/ui/link-guard";
 import { Toaster } from "@/components/ui/toast";
@@ -27,10 +26,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <Sidebar />
         </Suspense>
         <main className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
-          {/* First run: setup of the home computer replaces the page until it is ready. */}
-          <Suspense fallback={children}>
-            <SetupGate>{children}</SetupGate>
-          </Suspense>
+          {children}
         </main>
         <Suspense fallback={null}>
           <ModalHost />

@@ -9,7 +9,6 @@
 import { db } from "@/lib/db/client";
 import { createNotification } from "@/lib/db/notifications";
 import { devUserEnabled, DEV_USER_ID } from "@/lib/session";
-import { inviteGateOn } from "@/lib/session/invites";
 import { GLOBAL_PER_HOUR } from "@/lib/session/signin-limit";
 import { signInStartsThisHour } from "./health";
 import { TICK_LATE_MS, type Heartbeat } from "./heartbeat";
@@ -39,10 +38,6 @@ async function countEvents(filter: { level?: string; event?: string }, sinceMs: 
 /** Operator user ids: the invite list's owner, `OPERATOR_USER_IDS`, and the dev user locally. */
 export async function operatorUserIds(): Promise<string[]> {
   const ids = new Set<string>((process.env.OPERATOR_USER_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
-  if (inviteGateOn()) {
-    const { data } = await db().from("invites").select("orgo_user_id").eq("role", "owner").limit(5);
-    for (const r of (data ?? []) as { orgo_user_id: string | null }[]) if (r.orgo_user_id) ids.add(r.orgo_user_id);
-  }
   if (devUserEnabled()) ids.add(DEV_USER_ID);
   return [...ids];
 }

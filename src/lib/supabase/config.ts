@@ -23,8 +23,6 @@ export const isAuthDisabled = typeof window === "undefined" && (devBypassEnabled
 
 /** Where signed-in people land. */
 export const APP_HOME = "/app";
-export const SIGN_IN_PATH = "/signin";
-export const WAITLIST_PATH = "/waitlist";
 
 /**
  * Invite gate. `ALLOWED_EMAILS` is a comma-separated list read on the server only.

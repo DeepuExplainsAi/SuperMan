@@ -24,7 +24,6 @@ import { loadModelConfig } from "@/lib/local/agent-server";
 import { startSiteService, stopSiteService } from "@/lib/local/site-supervisor";
 import { runProgram } from "@/lib/local/process";
 import { consumeUsage, UsageLimitError } from "@/lib/usage";
-import { brand } from "@/config/brand";
 import type { CreateTaskInput } from "@/lib/agent/types";
 import { createRuntime } from "@/lib/agent/server/relay";
 import { deriveTitle, newTaskId } from "@/lib/agent/server/tasks";
