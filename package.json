@@ -58,7 +58,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/ws": "^8.5.12",
-    "cross-env": "^7.0.3",
+    "cross-env": "^10.1.0",
     "electron": "42.11.18",
     "electron-builder": "^26.0.0",
     "eslint": "^9",
