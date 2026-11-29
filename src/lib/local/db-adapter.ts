@@ -60,6 +60,7 @@ function findMigrationsDir(override?: string): string | null {
 /** The singleton embedded database, with migrations applied exactly once. */
 export async function getLocalDb(options: LocalDbOptions = {}): Promise<PGliteType> {
   localState.ready ??= (async () => {
+    if (!options.inMemory && !options.dataDir) await (await import("./backup")).applyPendingRestore();
     ensureBootstrap();
     const dir = options.inMemory ? undefined : options.dataDir || pgDataDir();
     if (dir) ensureDir(dir);

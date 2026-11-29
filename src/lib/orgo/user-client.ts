@@ -10,7 +10,7 @@
 
 import { isLocalMode } from "@/lib/local/paths";
 import { LocalHostClient } from "@/lib/local/host-client";
-export const ORGO_ORIGIN = (process.env.ORGO_ORIGIN?.trim() || "https://www.orgo.ai").replace(/\/+$/, "");
+export const ORGO_ORIGIN = (process.env.ORGO_ORIGIN?.trim() || "").replace(/\/+$/, "");
 export const ORGO_API_BASE = (process.env.ORGO_API_BASE?.trim() || `${ORGO_ORIGIN}/api`).replace(/\/+$/, "");
 
 /** A refusal or failure from Orgo. `message` is Orgo's own sentence, safe to show to the user. */

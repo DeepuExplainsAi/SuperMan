@@ -135,3 +135,24 @@ jobs:
         run: node scripts/ci-command.mjs sudo ditto -x -k release/*-universal.zip /Applications
       - name: Verify the universal app on Apple Silicon as well as its Intel builder
         run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch arm64 --installed
+  release:
+    needs: [installers, mac-arm64-acceptance]
+    if: startsWith(github.ref, 'refs/tags/v') && needs.installers.result == 'success' && needs.mac-arm64-acceptance.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum * | tee SHA256SUMS
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "SuperMan ${GITHUB_REF_NAME#v}" --verify-tag \
+            --notes "Installers built and smoke-tested by CI for Windows (x64, arm64, ia32), Linux (x64, arm64) and macOS (universal). Builds are NOT signed or notarized with a paid certificate: Windows shows SmartScreen (More info, Run anyway); on macOS right-click the app and choose Open the first time. Verify downloads against SHA256SUMS. See docs/INSTALLER_VERIFICATION.md for exactly what was and was not tested."

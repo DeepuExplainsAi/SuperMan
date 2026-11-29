@@ -32,7 +32,7 @@ export function computerConfig(): ComputerConfig | null {
     }
   }
   if (!token) return null;
-  const baseUrl = (process.env.ORGO_API_BASE?.trim() || "https://www.orgo.ai/api").replace(/\/+$/, "");
+  const baseUrl = (process.env.ORGO_API_BASE?.trim() || "").replace(/\/+$/, "");
   return { baseUrl, computerId, token };
 }
 
