@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createServer as createNetServer } from "node:net";
 import { randomBytes } from "node:crypto";
 import { app, desktopCapturer, BrowserWindow, screen, Menu, Tray, nativeImage, shell, ipcMain, session, dialog } from "electron";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -24,8 +25,18 @@ let tray: Tray;
 let backend: ChildProcess | undefined;
 let quitting = false;
 let backendReady = false;
-const port = Number(process.env.SUPERMAN_APP_PORT || 3000);
-const origin = `http://127.0.0.1:${port}`;
+let port = Number(process.env.SUPERMAN_APP_PORT || 3000);
+let origin = `http://127.0.0.1:${port}`;
+/** The preferred port when free, else any free loopback port, so a busy 3000/8642/8643/8644 never blocks startup. */
+function freePort(preferred: number): Promise<number> {
+  const listen = (n: number) => new Promise<number>((res, rej) => {
+    const probe = createNetServer();
+    probe.once("error", rej);
+    probe.listen(n, "127.0.0.1", () => { const bound = (probe.address() as { port: number }).port; probe.close(() => res(bound)); });
+  });
+  return listen(preferred).catch(() => listen(0));
+}
+const LOADING = "data:text/html;charset=utf-8," + encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#171717;color:#bbb;font:15px system-ui">Starting ${brand.name}…</body>`);
 const autoFile = join(process.env.XDG_CONFIG_HOME || join(app.getPath("home"), ".config"), "autostart", `${brand.wordmark}.desktop`);
 function startsAtLogin(): boolean {
   return process.platform === "linux" ? existsSync(autoFile) : app.getLoginItemSettings().openAtLogin;
@@ -46,8 +57,8 @@ function updateTray(): void {
   ]));
 }
 function openWorkspace(path = "/app"): void {
-  if (!backendReady || quitting) return;
-  if (window) { window.show(); window.focus(); return; }
+  if (quitting) return;
+  if (window) { window.show(); window.focus(); if (backendReady && !window.webContents.getURL().startsWith(origin)) void window.loadURL(origin + path); return; }
   window = new BrowserWindow({ width: 1380, height: 900, minWidth: 900, minHeight: 600, title: brand.name, backgroundColor: "#171717",
     webPreferences: { preload: join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true } });
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -57,9 +68,14 @@ function openWorkspace(path = "/app"): void {
   window.webContents.on("will-navigate", (event, url) => { if (new URL(url).origin !== origin) { event.preventDefault(); if (/^https?:/.test(url)) void shell.openExternal(url); } });
   window.on("close", (event) => { if (!quitting) { event.preventDefault(); window?.hide(); } });
   window.on("closed", () => { window = null; });
-  void window.loadURL(origin + path);
+  void window.loadURL(backendReady ? origin + path : LOADING);
 }
 async function ready(): Promise<void> {
+  if (!process.env.SUPERMAN_DESKTOP_DEV) {
+    port = await freePort(port); origin = `http://127.0.0.1:${port}`;
+    for (const [name, preferred] of [["SUPERMAN_AGENT_PORT", 8642], ["SUPERMAN_WS_PORT", 8643], ["SUPERMAN_CAPTURE_PORT", 8644]] as const)
+      process.env[name] = String(await freePort(Number(process.env[name] || preferred)));
+  }
   process.env.SUPERMAN_CAPTURE_TOKEN ??= randomBytes(32).toString("hex");
   process.env.SUPERMAN_DESKTOP_INSTANCE_TOKEN ??= randomBytes(32).toString("hex");
   const capture = createServer(async (req, res) => {
@@ -71,10 +87,11 @@ async function ready(): Promise<void> {
       res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" }); res.end(image.toPNG());
     } catch { res.writeHead(503); res.end("Screen capture unavailable"); }
   });
-  await new Promise<void>((resolve, reject) => { capture.once("error", reject); capture.listen(Number(process.env.SUPERMAN_CAPTURE_PORT || 8644), "127.0.0.1", resolve); });
+  await new Promise<void>((resolve, reject) => { capture.once("error", reject); capture.listen(Number(process.env.SUPERMAN_CAPTURE_PORT), "127.0.0.1", resolve); });
   app.on("before-quit", () => { capture.closeAllConnections(); capture.close(); });
   if (!process.env.SUPERMAN_DESKTOP_DEV) {
     const root = join(process.resourcesPath, "server");
+    openWorkspace();
     backend = spawn(process.execPath, [join(root, "server.js")], { cwd: root, env: {
       ...process.env, ELECTRON_RUN_AS_NODE: "1", NODE_ENV: "production", SUPERMAN_LOCAL_MODE: "1", HOSTNAME: "127.0.0.1", PORT: String(port),
       SUPERMAN_APP_DATA: app.getPath("userData"), SUPERMAN_MIGRATIONS_DIR: join(root, "supabase", "migrations"),
@@ -101,7 +118,7 @@ async function ready(): Promise<void> {
   if (!existsSync(marker)) { autoStart(true); mkdirSync(app.getPath("userData"), { recursive: true }); writeFileSync(marker, "1"); updateTray(); }
   const deadline = Date.now() + 120000;
   while (Date.now() < deadline) {
-    try { const res = await fetch(origin + "/api/local/ready", { headers: { Authorization: `Bearer ${process.env.SUPERMAN_DESKTOP_INSTANCE_TOKEN}` }, signal: AbortSignal.timeout(1000) }); if (res.ok && (await res.json()).ready === true) { backendReady = true; openWorkspace(); return; } } catch { /* server warming */ }
+    try { const res = await fetch(origin + "/api/local/ready", { headers: { Authorization: `Bearer ${process.env.SUPERMAN_DESKTOP_INSTANCE_TOKEN}` }, signal: AbortSignal.timeout(1000) }); if (res.ok && (await res.json()).ready === true) { backendReady = true; if (window) void window.loadURL(origin + "/app"); else openWorkspace(); return; } } catch { /* server warming */ }
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
   throw new Error("The local server did not become ready within two minutes.");
