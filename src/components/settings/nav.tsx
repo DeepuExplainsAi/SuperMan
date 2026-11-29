@@ -23,8 +23,6 @@ import {
 import { brand } from "@/config/brand";
 
 export type SettingsTabId =
-  | "account"
-  | "security"
   | "billing"
   | "general"
   | "shortcuts"
@@ -60,9 +58,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
   {
     label: "Account",
     tabs: [
-      { id: "account", label: "Account", aliases: ["profile"], icon: icon(User) },
-      { id: "security", label: "Sign-in & security", aliases: ["sign-in-security", "signin-security", "sign-in", "signin"], icon: icon(ShieldCheck) },
-      { id: "billing", label: "AI Models & Providers", aliases: ["usage", "usage-billing", "usage-and-billing", "credits", "plan", "wallet"], icon: icon(Sparkles) },
+      { id: "billing", label: "AI Models & Providers", aliases: ["account", "profile", "security", "usage", "usage-billing", "usage-and-billing", "credits", "plan", "wallet"], icon: icon(Sparkles) },
     ],
   },
   {

@@ -29,8 +29,6 @@ import { CreateProjectModal } from "./CreateProjectModal";
 import { CustomizeComputerModal } from "./CustomizeComputerModal";
 import { SearchModal } from "./SearchModal";
 import { ShareModal } from "./ShareModal";
-import { TeamPlanModal } from "./TeamPlanModal";
-import { UpgradeProModal } from "./UpgradeProModal";
 import { UseAnywhereModal } from "./UseAnywhereModal";
 import { applyTheme, registerThemeHost, syncTheme, type ThemeChoice } from "./theme";
 
@@ -47,10 +45,6 @@ function renderModal(name: ModalName, props: ModalProps): ReactNode {
       return <SearchModal />;
     case "create-project":
       return <CreateProjectModal onCreated={typeof props.onCreated === "function" ? (props.onCreated as ProjectCreated) : undefined} stay={props.stay === true} />;
-    case "upgrade-pro":
-      return <UpgradeProModal />;
-    case "team-plan":
-      return <TeamPlanModal />;
     case "create-computer":
       return <CreateComputerModal key={str(props.preset) ?? "default"} preset={str(props.preset)} />;
     case "customize-computer":
@@ -65,7 +59,7 @@ function renderModal(name: ModalName, props: ModalProps): ReactNode {
 }
 
 /** Modals a URL may open: the ones that work without props. */
-const LINKABLE: ReadonlySet<string> = new Set<ModalName>(["search", "create-project", "upgrade-pro", "team-plan", "create-computer", "use-anywhere"]);
+const LINKABLE: ReadonlySet<string> = new Set<ModalName>(["search", "create-project", "create-computer", "use-anywhere"]);
 
 /** Opens the modal named in the URL, then removes the parameter so a reload or a close does not bring it back. */
 function useModalDeepLink(): void {
