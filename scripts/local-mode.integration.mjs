@@ -120,7 +120,8 @@ try {
   } finally {await supervisor.stopSiteService('static-kit');}
   const release=join(siteFolder,'.openman','release');
   for(const [name,content] of Object.entries(KIT_FILES)) if(name.startsWith('fullstack/')) await fs.writeLocalFile(join(release,name.slice(10)),content);
-  const fullstackUrl=await supervisor.startSiteService({id:'fullstack-kit',folder:siteFolder,root:release,port:4399,persistent:true,program:process.execPath,args:[join(release,'server.mjs')]});
+  const fullstackSpec={id:'fullstack-kit',folder:siteFolder,root:release,port:4399,persistent:true,program:process.execPath,args:[join(release,'server.mjs')]};
+  const fullstackUrl=await supervisor.startSiteService(fullstackSpec).catch(async(e)=>{const {spawnSync}=await import('node:child_process');const r=spawnSync(process.execPath,fullstackSpec.args,{cwd:siteFolder,env:{...process.env,OM_SITE_DIR:siteFolder,OM_ROOT:release,PORT:'4399',HOST:'127.0.0.1'},timeout:4000,encoding:'utf8'});console.error('fullstack diagnostic:',r.status,r.signal,r.stderr,r.error?.message);throw e;});
   try {
     const signup=await fetch(fullstackUrl+'/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'local@example.com',password:'test-password-123'})});
     assert(signup.ok,await signup.text());
