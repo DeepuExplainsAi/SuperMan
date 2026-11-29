@@ -6,7 +6,7 @@
  * - A site is a folder `/root/sites/<slug>` (a git repo) the agent builds under the contract in `contract.ts`.
  * - Preview: the agent's dev server on the site's dev port, exposed as an Orgo app URL with `link` access
  *   (the only mode another origin may frame).
- * - Publish: a production copy in `.openman/release`, served on the site's prod port by the site kit
+ * - Publish: a production copy in `.superman/release`, served on the site's prod port by the site kit
  *   (`kit-files.ts`: a static server, or the full-stack template's own `server.mjs`), which also logs page views
  *   and runs the site's scheduled jobs. Orgo keeps that command running through reboots (a computer service made by
  *   `POST /apps` with `command`), and the port gets its own app URL whose access follows the site's visibility.
@@ -24,7 +24,6 @@ import { loadModelConfig } from "@/lib/local/agent-server";
 import { startSiteService, stopSiteService } from "@/lib/local/site-supervisor";
 import { runProgram } from "@/lib/local/process";
 import { consumeUsage, UsageLimitError } from "@/lib/usage";
-import { brand } from "@/config/brand";
 import type { CreateTaskInput } from "@/lib/agent/types";
 import { createRuntime } from "@/lib/agent/server/relay";
 import { deriveTitle, newTaskId } from "@/lib/agent/server/tasks";
@@ -64,7 +63,7 @@ export class SiteError extends Error {
 const DEV_PORTS = [4100, 4199] as const;
 const PROD_PORTS = [4300, 4399] as const;
 const ACCESS: Record<SiteVisibility, "link" | "people" | "team"> = { public: "link", invite: "people", private: "team" };
-const GIT = "git -c user.name=Agent -c user.email=agent@openman.local";
+const GIT = "git -c user.name=Agent -c user.email=agent@superman.local";
 
 export const q = (v: string) => `'${v.replace(/'/g, `'\\''`)}'`;
 
@@ -134,7 +133,7 @@ export async function save(ctx: Ctx, row: WebsiteRow, patch: Partial<WebsiteRow>
 
 const kitOn = new Map<string, string>();
 
-/** Installs (or updates) the site kit at /root/.openman/site-kit. The files travel through Orgo's file transfer. */
+/** Installs (or updates) the site kit at /root/.superman/site-kit. The files travel through Orgo's file transfer. */
 export async function ensureKit(ctx: Ctx): Promise<void> {
   if (isLocalMode()) {
     for (const [rel, body] of Object.entries(KIT_FILES)) { const dest = join(KIT_DIR, rel); await fs.mkdir(dirname(dest), { recursive: true }); await fs.writeFile(dest, body); }
@@ -201,13 +200,13 @@ export async function writeSiteEnv(ctx: Ctx, row: WebsiteRow): Promise<void> {
   if (row.meta?.envDirty) await updateWebsiteRow(ctx.userId, row.id, { meta: patchMeta(row, { envDirty: false }) }).catch(() => undefined);
 }
 
-/** Mirrors the site's scheduled jobs to `.openman/schedules.json`, read every minute by the published site's runtime. */
+/** Mirrors the site's scheduled jobs to `.superman/schedules.json`, read every minute by the published site's runtime. */
 export async function writeSchedules(ctx: Ctx, row: WebsiteRow): Promise<void> {
   if (!isSiteFolder(row.folder)) return;
   const jobs = (row.meta?.schedules ?? []).map((j) => ({ id: j.id, name: j.name, cron: j.cron, command: j.command, enabled: j.enabled }));
-  if (isLocalMode()) { await fs.mkdir(join(row.folder!, ".openman"), { recursive: true }); await fs.writeFile(join(row.folder!, ".openman", "schedules.json"), JSON.stringify(jobs), { mode: 0o600 }); return; }
+  if (isLocalMode()) { await fs.mkdir(join(row.folder!, ".superman"), { recursive: true }); await fs.writeFile(join(row.folder!, ".superman", "schedules.json"), JSON.stringify(jobs), { mode: 0o600 }); return; }
   const b64 = Buffer.from(JSON.stringify(jobs)).toString("base64");
-  await sh(ctx, `mkdir -p ${q(row.folder)}/.openman && echo ${q(b64)} | base64 -d > ${q(row.folder)}/.openman/schedules.json.tmp && mv ${q(row.folder)}/.openman/schedules.json.tmp ${q(row.folder)}/.openman/schedules.json && echo OK`, 20);
+  await sh(ctx, `mkdir -p ${q(row.folder)}/.superman && echo ${q(b64)} | base64 -d > ${q(row.folder)}/.superman/schedules.json.tmp && mv ${q(row.folder)}/.superman/schedules.json.tmp ${q(row.folder)}/.superman/schedules.json && echo OK`, 20);
 }
 
 /* ---------------------------------------------------------------- Orgo URLs */
@@ -275,21 +274,21 @@ async function freeSlug(ctx: Ctx, base: string): Promise<string> {
 /** Folder and a git repo with identity and ignores. The agent writes the marker itself. */
 async function prepareFolder(ctx: Ctx, folder: string) {
   if (isLocalMode()) {
-    await ensureKit(ctx); await fs.mkdir(join(folder, ".openman"), { recursive: true });
-    await fs.writeFile(join(folder, ".gitignore"), "node_modules/\ndist/\n.openman/\n.env\n");
+    await ensureKit(ctx); await fs.mkdir(join(folder, ".superman"), { recursive: true });
+    await fs.writeFile(join(folder, ".gitignore"), "node_modules/\ndist/\n.superman/\n.env\n");
     const git = await runProgram("git", ["init", "-q"], { cwd: folder });
     if (git.exitCode !== 0) throw new SiteError("Git is required for website checkpoints.");
     await runProgram("git", ["config", "user.name", "Agent"], { cwd: folder });
-    await runProgram("git", ["config", "user.email", "agent@openman.local"], { cwd: folder }); return;
+    await runProgram("git", ["config", "user.email", "agent@superman.local"], { cwd: folder }); return;
   }
   await ensureKit(ctx);
   const r = await sh(
     ctx,
     [
-      `mkdir -p ${q(folder)}/.openman && cd ${q(folder)}`,
+      `mkdir -p ${q(folder)}/.superman && cd ${q(folder)}`,
       `[ -d .git ] || git init -q`,
-      `git config user.name Agent && git config user.email agent@openman.local`,
-      `[ -f .gitignore ] || printf 'node_modules/\\ndist/\\n.openman/\\n.env\\n' > .gitignore`,
+      `git config user.name Agent && git config user.email agent@superman.local`,
+      `[ -f .gitignore ] || printf 'node_modules/\\ndist/\\n.superman/\\n.env\\n' > .gitignore`,
       `grep -qx '.env' .gitignore || echo '.env' >> .gitignore`,
       `git rev-parse -q --verify HEAD >/dev/null || { git add -A && ${GIT} commit -qm "Start" ; }`,
       `echo OK`,
@@ -328,7 +327,7 @@ async function startSiteTask(store: Store, input: CreateTaskInput, instructions:
       speed: input.speed,
       target: input.target,
       connectors: input.connectors,
-      sessionId: `openman-${id}`,
+      sessionId: `superman-${id}`,
       runId: null,
       queue: [],
     },
@@ -542,7 +541,7 @@ async function prepareLaunch(ctx: Ctx, row: WebsiteRow, marker: SiteMarker, forc
 /** Starts the dev server detached unless the port already answers, then waits up to `wait` seconds. Prints the HTTP code last. */
 function launchDev(row: WebsiteRow, marker: SiteMarker, wait: number): string {
   const port = row.dev_port!;
-  return `cd ${q(row.folder!)} && mkdir -p .openman && if ! curl -s -o /dev/null -m 2 http://127.0.0.1:${port}/; then PORT=${port} setsid nohup sh -c ${q(devCommand(row, marker))} > .openman/dev.log 2>&1 < /dev/null & fi; ${waitPort(port, wait)}`;
+  return `cd ${q(row.folder!)} && mkdir -p .superman && if ! curl -s -o /dev/null -m 2 http://127.0.0.1:${port}/; then PORT=${port} setsid nohup sh -c ${q(devCommand(row, marker))} > .superman/dev.log 2>&1 < /dev/null & fi; ${waitPort(port, wait)}`;
 }
 
 /** Wakes the computer if needed, starts the dev server and makes sure the preview URL exists. */
@@ -589,7 +588,7 @@ export async function stopPreview(session: Session, row: WebsiteRow): Promise<We
 
 async function screenshot(ctx: Ctx, row: WebsiteRow, sha: string): Promise<boolean> {
   if (!row.folder || !row.dev_port) return false;
-  const shot = `${row.folder}/.openman/shots/${sha}.png`;
+  const shot = `${row.folder}/.superman/shots/${sha}.png`;
   if (isLocalMode()) {
     try { await captureSitePreview(row.dev_port, shot); } catch { return false; }
     const fresh = await getWebsiteRow(ctx.userId, row.id) || row;
@@ -597,7 +596,7 @@ async function screenshot(ctx: Ctx, row: WebsiteRow, sha: string): Promise<boole
   }
   const r = await sh(
     ctx,
-    `mkdir -p ${q(row.folder)}/.openman/shots && curl -s -o /dev/null -m 3 http://127.0.0.1:${row.dev_port}/ && timeout 45 google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --user-data-dir=/tmp/om-shot-profile --window-size=1280,800 --virtual-time-budget=4000 --screenshot=${q(shot)} http://127.0.0.1:${row.dev_port}/ >/dev/null 2>&1; [ -s ${q(shot)} ] && echo SHOT`,
+    `mkdir -p ${q(row.folder)}/.superman/shots && curl -s -o /dev/null -m 3 http://127.0.0.1:${row.dev_port}/ && timeout 45 google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars --user-data-dir=/tmp/om-shot-profile --window-size=1280,800 --virtual-time-budget=4000 --screenshot=${q(shot)} http://127.0.0.1:${row.dev_port}/ >/dev/null 2>&1; [ -s ${q(shot)} ] && echo SHOT`,
     60,
   ).catch(() => ({ out: "", code: 1 }));
   const ok = r.out.includes("SHOT");
@@ -620,7 +619,7 @@ async function commit(ctx: Ctx, row: WebsiteRow, message: string, shoot: boolean
 export async function listCheckpoints(session: Session, row: WebsiteRow): Promise<SiteCheckpoint[]> {
   if (!row.folder) return [];
   const ctx = await ctxFor(session, row);
-  const r = isLocalMode() ? { out: `${await siteGit(row.folder, ["log", "-n", "60", "--format=%H%x1f%s%x1f%cI"]).catch(() => "")}\n@@S\n${(await fs.readdir(join(row.folder, ".openman", "shots")).catch(() => [])).join("\n")}` } : await sh(ctx, `cd ${q(row.folder)} && git log -n 60 --format='%H%x1f%s%x1f%cI' 2>/dev/null; echo @@S; ls -1 .openman/shots 2>/dev/null`, 25);
+  const r = isLocalMode() ? { out: `${await siteGit(row.folder, ["log", "-n", "60", "--format=%H%x1f%s%x1f%cI"]).catch(() => "")}\n@@S\n${(await fs.readdir(join(row.folder, ".superman", "shots")).catch(() => [])).join("\n")}` } : await sh(ctx, `cd ${q(row.folder)} && git log -n 60 --format='%H%x1f%s%x1f%cI' 2>/dev/null; echo @@S; ls -1 .superman/shots 2>/dev/null`, 25);
   const [log, shots] = r.out.split("@@S");
   const have = new Set((shots ?? "").split(/\s+/).filter(Boolean).map((f) => f.replace(/\.png$/, "")));
   return log
@@ -667,7 +666,7 @@ export async function rollback(session: Session, row: WebsiteRow, sha: string): 
 export async function checkpointScreenshot(session: Session, row: WebsiteRow, sha: string): Promise<Buffer | null> {
   if (!/^[0-9a-f]{40}$/.test(sha) || !row.folder) return null;
   const ctx = await ctxFor(session, row);
-  return readFile(ctx, `${row.folder}/.openman/shots/${sha}.png`);
+  return readFile(ctx, `${row.folder}/.superman/shots/${sha}.png`);
 }
 
 /* ---------------------------------------------------------------- files off the computer */
@@ -702,7 +701,7 @@ export async function downloadArchive(session: Session, row: WebsiteRow): Promis
   if (isLocalMode()) return archiveSite(row.folder);
   const base = row.folder.split("/").pop()!;
   const tmp = join(appDataDir(), `om-site-${row.id}.tar.gz`);
-  await sh(ctx, `cd ${q(row.folder)}/.. && tar czf ${q(tmp)} --exclude=${q(`${base}/node_modules`)} --exclude=${q(`${base}/dist`)} --exclude=${q(`${base}/.git`)} --exclude=${q(`${base}/.openman`)} ${q(base)}`, 120);
+  await sh(ctx, `cd ${q(row.folder)}/.. && tar czf ${q(tmp)} --exclude=${q(`${base}/node_modules`)} --exclude=${q(`${base}/dist`)} --exclude=${q(`${base}/.git`)} --exclude=${q(`${base}/.superman`)} ${q(base)}`, 120);
   const bytes = await readFile(ctx, tmp);
   await sh(ctx, `rm -f ${q(tmp)}`, 10).catch(() => undefined);
   if (!bytes) throw new SiteError("The archive could not be made.", 502);
@@ -711,21 +710,15 @@ export async function downloadArchive(session: Session, row: WebsiteRow): Promis
 
 /* ---------------------------------------------------------------- publish */
 
-function badgeScript(): string {
-  // Inserted before </body> of every top-level HTML page of the release when the badge is on.
-  const html = `<a href="https://www.orgo.ai" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#111;color:#fff;font:500 12px/16px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)" data-om-badge>Built with ${brand.name}</a>`;
-  return `import glob,io\nb=${JSON.stringify(html)}\nfor f in glob.glob('*.html'):\n  s=io.open(f,encoding='utf-8',errors='ignore').read()\n  if 'data-om-badge' in s: continue\n  s=s.replace('</body>',b+'</body>',1) if '</body>' in s else s+b\n  io.open(f,'w',encoding='utf-8').write(s)\n`;
-}
-
 /** True for `/root/sites/<slug>` exactly (no traversal, no nesting). */
 export function isSiteFolder(folder: string | null | undefined): folder is string {
   return typeof folder === "string" && dirname(resolve(folder)) === resolve(SITES_ROOT) && /^[a-z0-9][a-z0-9-]{0,80}$/.test(basename(folder));
 }
 
 /**
- * Copies the build output into `.openman/release.tmp`, serving only the site's own files:
+ * Copies the build output into `.superman/release.tmp`, serving only the site's own files:
  * the output folder must resolve (symlinks followed) inside the site folder, which itself must resolve under the
- * sites directory; hidden files and folders (dotfiles, `.git`, `.openman`, `.env`) and `node_modules` are never
+ * sites directory; hidden files and folders (dotfiles, `.git`, `.superman`, `.env`) and `node_modules` are never
  * copied; a symlink is copied as the file it points to only when that file is inside the site, otherwise skipped;
  * symlinked folders are skipped. So a marker pointing at `/root/.hermes`, or a link to it, publishes nothing secret.
  */
@@ -737,7 +730,7 @@ export const RELEASE_COPY = [
   "out = os.path.realpath(os.path.join(site, sys.argv[2]))",
   "if not (out == site or out.startswith(site + os.sep)): print('OUTSIDE_SITE'); sys.exit(3)",
   "if any(p.startswith('.') or p == 'node_modules' for p in os.path.relpath(out, site).split(os.sep) if p != '.'): print('HIDDEN_OUTPUT'); sys.exit(3)",
-  "dest = os.path.join(site, '.openman', 'release.tmp')",
+  "dest = os.path.join(site, '.superman', 'release.tmp')",
   "skip_top = {'dist'} if out == site else set()",
   "n = 0",
   "for cur, dirs, files in os.walk(out, followlinks=False):",
@@ -754,7 +747,7 @@ export const RELEASE_COPY = [
   "print('COPIED', n)",
 ].join("\n");
 
-/** Builds the site, copies the output to `.openman/release`, serves it on the prod port and opens its URL. */
+/** Builds the site, copies the output to `.superman/release`, serves it on the prod port and opens its URL. */
 export async function publish(session: Session, row: WebsiteRow): Promise<Website> {
   if (isLocalMode()) {
     const ctx = await ctxFor(session, row); const marker = await readMarker(ctx, row);
@@ -766,7 +759,7 @@ export async function publish(session: Session, row: WebsiteRow): Promise<Websit
       const result = await ctx.client.bash(ctx.computerId, process.platform === "win32" ? `Set-Location -LiteralPath '${row.folder.replace(/'/g, "''")}'; ${marker.build}` : `cd ${q(row.folder)} && ${marker.build}`, 300);
       if (!result.success) throw new SiteError("Site build failed. Check the website's build command.", 502);
     }
-    const release = join(row.folder, ".openman", "release-local"); await fs.rm(release, { recursive: true, force: true });
+    const release = join(row.folder, ".superman", "release-local"); await fs.rm(release, { recursive: true, force: true });
     const staging = join(appDataDir(), `site-release-${row.id}`); await fs.rm(staging, { recursive: true, force: true });
     await fs.cp(output, staging, { recursive: true, dereference: false, filter: async (source) => {
       const name = basename(source); if (source === output) return true;
@@ -793,18 +786,18 @@ export async function publish(session: Session, row: WebsiteRow): Promise<Websit
       ctx,
       [
         `cd ${q(folder)}`,
-        marker.build ? `(${marker.build}) > .openman/build.log 2>&1 || { echo BUILD_FAILED; tail -c 600 .openman/build.log; exit 1; }` : "true",
-        `rm -rf .openman/release.tmp && mkdir -p .openman/release.tmp`,
+        marker.build ? `(${marker.build}) > .superman/build.log 2>&1 || { echo BUILD_FAILED; tail -c 600 .superman/build.log; exit 1; }` : "true",
+        `rm -rf .superman/release.tmp && mkdir -p .superman/release.tmp`,
         copy,
-        row.show_badge ? `(cd .openman/release.tmp && python3 -c ${q(badgeScript())})` : "true",
-        `rm -rf .openman/release && mv .openman/release.tmp .openman/release`,
+        "true",
+        `rm -rf .superman/release && mv .superman/release.tmp .superman/release`,
         `git rev-parse HEAD`,
       ].join(" && "),
       300,
     );
     if (r.code !== 0 || r.out.includes("BUILD_FAILED")) throw new SiteError(`The build failed: ${r.out.replace("BUILD_FAILED", "").trim().slice(-500)}`, 422);
     const sha = r.out.trim().split("\n").pop() ?? null;
-    const release = `${folder}/.openman/release`;
+    const release = `${folder}/.superman/release`;
     const env = `env PORT=${prod} OM_PUBLISHED=1 OM_SITE_DIR=${folder}`;
     const template = templateOf(marker);
     // The published process logs page views and runs scheduled jobs (the kit's runtime); a vite build is served statically.
@@ -820,7 +813,7 @@ export async function publish(session: Session, row: WebsiteRow): Promise<Websit
       { timeoutMs: 60_000 },
     );
     // Orgo's service normally starts it; start it here too if nothing answers yet.
-    const up = await sh(ctx, `${waitPort(prod, 10)} >/dev/null; curl -s -o /dev/null -m 2 http://127.0.0.1:${prod}/ || (cd ${q(template === "fullstack" ? release : folder)} && setsid nohup ${serve} > ${q(folder)}/.openman/serve.log 2>&1 < /dev/null &); ${waitPort(prod, 15)}`, 60);
+    const up = await sh(ctx, `${waitPort(prod, 10)} >/dev/null; curl -s -o /dev/null -m 2 http://127.0.0.1:${prod}/ || (cd ${q(template === "fullstack" ? release : folder)} && setsid nohup ${serve} > ${q(folder)}/.superman/serve.log 2>&1 < /dev/null &); ${waitPort(prod, 15)}`, 60);
     const code = Number(up.out.trim().slice(-3));
     if (!(code > 0 && code < 500)) throw new SiteError("The published site did not start.", 502);
     const url = await ensureUrl(ctx, prod, row.folder!.split("/").pop()!, ACCESS[row.visibility]);
@@ -907,7 +900,7 @@ export async function copyWebsite(session: Session, row: WebsiteRow): Promise<We
     r = { out: "OK" };
   } else r = await sh(
     ctx,
-    `cp -a ${q(row.folder)} ${q(folder)} && cd ${q(folder)} && rm -rf .openman/release .openman/shots && (python3 -c ${q(py)} || true) && echo OK`,
+    `cp -a ${q(row.folder)} ${q(folder)} && cd ${q(folder)} && rm -rf .superman/release .superman/shots && (python3 -c ${q(py)} || true) && echo OK`,
     120,
   );
   if (!r.out.includes("OK")) throw new SiteError("The site could not be copied.", 502);

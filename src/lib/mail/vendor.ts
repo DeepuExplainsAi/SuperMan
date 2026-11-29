@@ -4,7 +4,7 @@
  * Vendor settings for AgentMail and AgentPhone, read from the environment:
  *   AGENTMAIL_API_KEY, AGENTMAIL_WEBHOOK_SECRET, AGENTMAIL_BASE_URL (optional, default https://api.agentmail.to)
  *   AGENTMAIL_POD_ID     the one pod every inbox of this app lives in (its webhook is scoped to that pod). When unset,
- *                        the pod with client_id `openman` is created or reused.
+ *                        the pod with client_id `superman` is created or reused.
  *   AGENTMAIL_DOMAIN     the inbox domain once verified in AgentMail (e.g. mail.example.com); unset = AgentMail's default domain.
  *   AGENTPHONE_API_KEY, AGENTPHONE_WEBHOOK_SECRET, AGENTPHONE_BASE_URL (optional, default https://api.agentphone.ai)
  *   AGENTPHONE_SUB_ACCOUNT_ID  the AgentPhone sub-account all of this app's agents, numbers and its webhook live in
@@ -77,7 +77,7 @@ const extra = (vendor: Vendor, key: keyof TestExtras, env: string): string | nul
   return o ? (o[key] ?? null) : envValue(env);
 };
 
-/** The pod this app's inboxes live in (null: find or create the `openman` pod). */
+/** The pod this app's inboxes live in (null: find or create the `superman` pod). */
 export const agentmailPodId = (): string | null => extra("agentmail", "podId", "AGENTMAIL_POD_ID");
 /** The verified custom inbox domain, or null for AgentMail's default domain. */
 export const agentmailDomain = (): string | null => extra("agentmail", "domain", "AGENTMAIL_DOMAIN")?.toLowerCase() ?? null;

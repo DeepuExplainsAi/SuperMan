@@ -4,9 +4,9 @@
 // and body text in the system font. Run: node scripts/qa.mjs scripts/qa-routes.mjs
 const tasks = await (await fetch((process.env.BASE_URL ?? "http://localhost:3001") + "/api/tasks")).json().catch(() => ({ tasks: [] }));
 const taskId = tasks.tasks?.find((t) => t.status === "completed")?.id;
-const ROUTES = ["/", "/?signin=1", "/pricing", "/team", "/features", "/docs", "/docs/tasks", "/terms", "/privacy", "/waitlist",
+const ROUTES = ["/", "/docs", "/docs/tasks", "/terms", "/privacy",
   "/app", "/app/computers", "/app/library", "/app/websites", "/app/automations", "/app/automations/new", "/app/plugins", "/app/skills", "/app/personalization", "/app/computer-use",
-  "/app?settings=general", "/app?modal=upgrade-pro", "/app?modal=team-plan", ...(taskId ? [`/app/task/${taskId}`] : [])];
+  "/app?settings=general", ...(taskId ? [`/app/task/${taskId}`] : [])];
 for (const route of ROUTES) {
   await p.goto(route, 3600);
   const logs = p.takeLogs();

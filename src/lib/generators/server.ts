@@ -61,7 +61,7 @@ export class GeneratorError extends Error {
 const HELPER_HASH = createHash("sha256").update(HELPER_PY).digest("hex").slice(0, 12);
 const HELPER_B64 = Buffer.from(HELPER_PY, "utf8").toString("base64");
 /** Helper script lives under the user's home (cross-platform; never /root). */
-const HELPER_HOME = isLocalMode() ? join(appDataDir(), ".openman") : "$HOME/.openman";
+const HELPER_HOME = isLocalMode() ? join(appDataDir(), ".superman") : "$HOME/.superman";
 const HELPER = `${HELPER_HOME}/bin/om_gen.py`;
 /** Shell that makes sure the current helper is installed, then runs whatever follows. */
 const INSTALL_HELPER = `export HOME=\${HOME:-${homedir()}}; mkdir -p "${HELPER_HOME}/bin"; [ -f "${HELPER_HOME}/bin/.v-${HELPER_HASH}" ] || { printf %s '${HELPER_B64}' | base64 -d > "${HELPER}" && rm -f "${HELPER_HOME}"/bin/.v-* && touch "${HELPER_HOME}/bin/.v-${HELPER_HASH}"; };`;
@@ -255,7 +255,7 @@ export async function startGenerator(store: Store, start: StartInput): Promise<T
   const id = newTaskId();
   const theme = kind === "slides" ? themeById(start.theme ?? DEFAULT_THEME) : null;
   const marker: GeneratorMarker = { version: 1, kind, ...(variant ? { variant } : {}), ...(theme ? { theme: theme.id } : {}), createdAt: new Date().toISOString() };
-  const dirs = [".openman", OUTPUT.inputs, ...KIND_DIRS[kind]].map((d) => `"$F/${d}"`).join(" ");
+  const dirs = [".superman", OUTPUT.inputs, ...KIND_DIRS[kind]].map((d) => `"$F/${d}"`).join(" ");
   const writes = [
     `printf %s '${Buffer.from(JSON.stringify(marker)).toString("base64")}' | base64 -d > "$F/${OUTPUT.marker}"`,
     theme ? `printf %s '${Buffer.from(themeCss(theme)).toString("base64")}' | base64 -d > "$F/${OUTPUT.slides.theme}"` : "",
@@ -267,7 +267,7 @@ export async function startGenerator(store: Store, start: StartInput): Promise<T
   const inline = kind === "research" ? `grep -q "gateway_mode: inline" "$HOME/.hermes/config.yaml" 2>/dev/null || hermes config set delegation.gateway_mode inline >/dev/null 2>&1;` : "";
   if (isLocalMode()) {
     const folder = taskDir(id);
-    for (const dir of [".openman", OUTPUT.inputs, ...KIND_DIRS[kind]]) await fs.mkdir(join(folder, dir), { recursive: true });
+    for (const dir of [".superman", OUTPUT.inputs, ...KIND_DIRS[kind]]) await fs.mkdir(join(folder, dir), { recursive: true });
     await writeLocalFile(join(folder, OUTPUT.marker), JSON.stringify(marker));
     if (theme) await writeLocalFile(join(folder, OUTPUT.slides.theme), themeCss(theme));
   }
@@ -280,8 +280,8 @@ export async function startGenerator(store: Store, start: StartInput): Promise<T
   const mediaTools = isLocalMode() ? await nativeMediaTools(store.ownerId) : [];
   const contract = contractFor(kind, variant, {
     folder,
-    helper: isLocalMode() ? HELPER : `${home}/.openman/bin/om_gen.py`,
-    python: isLocalMode() ? join(HELPER_HOME, "venv", process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python") : `${home}/.openman/venv/bin/python`,
+    helper: isLocalMode() ? HELPER : `${home}/.superman/bin/om_gen.py`,
+    python: isLocalMode() ? join(HELPER_HOME, "venv", process.platform === "win32" ? "Scripts" : "bin", process.platform === "win32" ? "python.exe" : "python") : `${home}/.superman/venv/bin/python`,
     ...(isLocalMode() ? { helperCommand: nativeHelperCommand(), localShell: process.platform === "win32" ? "powershell" as const : "posix" as const } : {}),
     theme: theme?.id,
     inputs: paths,
@@ -320,7 +320,7 @@ export async function startGenerator(store: Store, start: StartInput): Promise<T
       target: input.target?.kind === "cloud-persistent" ? undefined : input.target,
       connectors: input.connectors,
       ...(skill ? { skills: [skill] } : {}),
-      sessionId: `openman-${id}`,
+      sessionId: `superman-${id}`,
       runId: null,
       queue: [],
     },

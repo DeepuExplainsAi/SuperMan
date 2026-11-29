@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Organic Intelligence, Inc.
 import type { NextConfig } from "next";
 
-const isLocal = process.env.OPENMAN_LOCAL_MODE !== "0" && (process.env.OPENMAN_LOCAL_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL);
+const isLocal = process.env.SUPERMAN_LOCAL_MODE !== "0" && (process.env.SUPERMAN_LOCAL_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL);
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
@@ -11,8 +11,8 @@ const isDev = process.env.NODE_ENV !== "production";
  * making every page dynamic; the policy therefore allows inline scripts Next emits for its own payload and
  * relies on React's escaping (there is no `dangerouslySetInnerHTML` in `src`).
  *
- * - frame-src: agent-built site previews on Orgo app URLs (`*.web.orgo.dev`), and our own file viewers.
- * - connect-src: Orgo's desktop and terminal websockets (`wss://www.orgo.ai`), ElevenLabs realtime transcription.
+ * - frame-src: our own file viewers and loopback previews.
+ * - connect-src: ElevenLabs realtime transcription.
  * - frame-ancestors 'none' + X-Frame-Options: our pages cannot be framed (clickjacking).
  * - Microphone only on /app (dictation, meeting recorder); every other page gets no microphone.
  * Route handlers that serve user files set their own stricter `Content-Security-Policy: sandbox`, which replaces this one.
@@ -25,8 +25,8 @@ const csp = [
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https:",
   "media-src 'self' data: blob: https:",
-  `connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://www.orgo.ai wss://www.orgo.ai wss://*.orgo.ai https://api.elevenlabs.io wss://api.elevenlabs.io${isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
-  "frame-src 'self' http://127.0.0.1:* http://localhost:* https://*.web.orgo.dev https://*.orgo.dev blob: data:",
+  `connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* https://api.elevenlabs.io wss://api.elevenlabs.io${isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
+  "frame-src 'self' http://127.0.0.1:* http://localhost:* blob: data:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "object-src 'none'",

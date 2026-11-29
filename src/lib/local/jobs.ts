@@ -3,7 +3,7 @@ import { promises as fs, openSync, closeSync } from "node:fs";
 import { join } from "node:path";
 import { hostEnvironment, resolvePython } from "./process";
 
-const PREFIX = "OPENMAN_NATIVE_JOB\n";
+const PREFIX = "SUPERMAN_NATIVE_JOB\n";
 /** A staged program, never a shell command (in particular never a shell-embedded credential). */
 export function pythonJob(source: string, args: string[] = []): string {
   return PREFIX + JSON.stringify({ source, args });

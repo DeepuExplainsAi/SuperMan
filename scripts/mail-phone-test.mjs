@@ -5,7 +5,7 @@
 // webhook secrets exist only in this process (handed to the dev server through the dev-only test-config routes,
 // which expire on their own and are cleared at the end).
 //
-//   node scripts/mail-phone-test.mjs            (needs OPENMAN_DEV_BYPASS=1 on the dev server)
+//   node scripts/mail-phone-test.mjs            (needs SUPERMAN_DEV_BYPASS=1 on the dev server)
 //   node scripts/mail-phone-test.mjs --live     the same, then the opt-in live checks against the real vendors
 //                                               (scripts/vendors-live-test.mjs; needs the keys in .env.local)
 //
@@ -189,7 +189,7 @@ try {
   const o1 = await api("POST", "/api/mail/test-config", { apiKey: "am_test_key", webhookSecret: AM_SECRET, baseUrl: fakeBase, domain: DOMAIN });
   const o2 = await api("POST", "/api/phone/test-config", { apiKey: "sk_test_key", webhookSecret: AP_SECRET, baseUrl: fakeBase, subAccountId: "sub_test1" });
   ok(o1.status === 200 && o2.status === 200, "dev-only test config accepted", JSON.stringify([o1, o2]));
-  if (o1.status !== 200) throw new Error("cannot continue without the test config (is OPENMAN_DEV_BYPASS=1?)");
+  if (o1.status !== 200) throw new Error("cannot continue without the test config (is SUPERMAN_DEV_BYPASS=1?)");
 
   // ---------------------------------------------------------------- signature checks
   const ev0 = mailEvent(INBOX, { from: "x@y.z", subject: "s", text: "t", threadId: "thd_0", messageId: "<m0@y.z>" });
@@ -210,7 +210,7 @@ try {
   if (prov.json.mailbox?.id) devMailboxIds.push(prov.json.mailbox.id);
   const podReq = requests("POST", /^\/v0\/pods$/)[0];
   const inboxReq = requests("POST", /^\/v0\/pods\/pod_test1\/inboxes$/)[0];
-  ok(!!podReq && podReq.headers.authorization === "Bearer am_test_key" && podReq.body.client_id === "openman", "pod create: POST /v0/pods with bearer key and the app's one client_id (idempotent)", JSON.stringify(podReq?.body));
+  ok(!!podReq && podReq.headers.authorization === "Bearer am_test_key" && podReq.body.client_id === "superman", "pod create: POST /v0/pods with bearer key and the app's one client_id (idempotent)", JSON.stringify(podReq?.body));
   ok(!!inboxReq && inboxReq.body.domain === DOMAIN && /^[a-z0-9-]+-[0-9a-f]{6}$/.test(inboxReq.body.username) && typeof inboxReq.body.client_id === "string", "inbox create: POST /v0/pods/{pod}/inboxes {username, domain, client_id}", JSON.stringify(inboxReq?.body));
 
   const addS = await api("POST", "/api/mail/senders", { email: "Boss@Example.com" });

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Organic Intelligence, Inc.
 /**
  * The app's side of the `omtools` bridge (see `agent-tools-mcp.ts`). While a run has an `omtools` call open, the
- * relay reads that task's pending calls from `~/.openman/calls/` on the owner's home computer (through the owner's
+ * relay reads that task's pending calls from `~/.superman/calls/` on the owner's home computer (through the owner's
  * own Orgo key), answers each from the app's data (`runAgentTool`, scoped to that owner and task) and writes the
  * answer back. Nothing on the computer holds a credential for the app.
  */
@@ -51,7 +51,7 @@ export async function serviceBridge(ownerId: string, ctx: ToolContext, keepGoing
   if (!orgo || !computerId || !/^[A-Za-z0-9]{8,64}$/.test(ctx.taskId)) return 0;
   const started = Date.now();
   const answered = new Set<string>();
-  const list = `cd "$HOME/.openman/calls" 2>/dev/null || exit 0; for f in ${ctx.taskId}.*.req; do [ -f "$f" ] && { echo "${MARK}$f"; head -c 200000 "$f"; echo; }; done; true`;
+  const list = `cd "$HOME/.superman/calls" 2>/dev/null || exit 0; for f in ${ctx.taskId}.*.req; do [ -f "$f" ] && { echo "${MARK}$f"; head -c 200000 "$f"; echo; }; done; true`;
   while (keepGoing() && Date.now() - started < maxMs) {
     let calls: PendingCall[] = [];
     try {
@@ -64,7 +64,7 @@ export async function serviceBridge(ownerId: string, ctx: ToolContext, keepGoing
       answered.add(call.id);
       const result = await runAgentTool(ctx, call.tool, call.args);
       const payload = Buffer.from(JSON.stringify({ text: result.text, error: !!result.error }), "utf8").toString("base64");
-      const base = `"$HOME/.openman/calls/${ctx.taskId}.${call.id}"`;
+      const base = `"$HOME/.superman/calls/${ctx.taskId}.${call.id}"`;
       try {
         await orgo.bash(computerId, `[ -f ${base}.req ] && printf %s '${payload}' | base64 -d > ${base}.tmp && mv -f ${base}.tmp ${base}.res; true`, 30);
       } catch (err) {

@@ -1,10 +1,10 @@
 {
-  "name": "openman",
+  "name": "superman",
   "version": "0.2.0",
-  "description": "OpenMan: a 100% local, auto-starting desktop AI agent that runs entirely on your laptop — no cloud, no accounts.",
+  "description": "SuperMan: a 100% local, auto-starting desktop AI agent that runs entirely on your laptop — no cloud, no accounts.",
   "private": true,
   "scripts": {
-    "dev": "cross-env OPENMAN_LOCAL_MODE=1 next dev -H 127.0.0.1",
+    "dev": "cross-env SUPERMAN_LOCAL_MODE=1 next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit -p .",
@@ -14,7 +14,7 @@
     "redact-test": "node src/lib/observability/redact.test.mjs",
     "bootstrap": "tsx scripts/bootstrap.mjs",
     "agent": "tsx scripts/run-local-agent.mjs",
-    "desktop:dev": "cross-env OPENMAN_LOCAL_MODE=1 tsx scripts/desktop-dev.mjs",
+    "desktop:dev": "cross-env SUPERMAN_LOCAL_MODE=1 tsx scripts/desktop-dev.mjs",
     "desktop:build": "next build && tsc -p electron/tsconfig.json && node scripts/prepare-desktop.mjs",
     "dist:win": "npm run desktop:build && electron-builder --config electron-builder.yml --win --x64 --arm64 --ia32",
     "dist:linux": "npm run desktop:build && electron-builder --config electron-builder.yml --linux",
@@ -70,7 +70,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nickvasilescu/openman.git"
+    "url": "https://github.com/DeepuExplainsAi/SuperMan.git"
   },
   "main": "build/electron/electron/main.js",
   "author": {

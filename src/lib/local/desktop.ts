@@ -18,8 +18,8 @@ public class Foreground { [DllImport("user32.dll")] public static extern IntPtr 
   return command("xdotool", ["getactivewindow", "getwindowname"]);
 }
 export async function captureFrame(): Promise<Buffer> {
-  if (process.env.OPENMAN_CAPTURE_TOKEN) {
-    const res = await fetch(`http://127.0.0.1:${process.env.OPENMAN_CAPTURE_PORT || 8644}/capture`, { headers: { Authorization: `Bearer ${process.env.OPENMAN_CAPTURE_TOKEN}` }, signal: AbortSignal.timeout(5000) });
+  if (process.env.SUPERMAN_CAPTURE_TOKEN) {
+    const res = await fetch(`http://127.0.0.1:${process.env.SUPERMAN_CAPTURE_PORT || 8644}/capture`, { headers: { Authorization: `Bearer ${process.env.SUPERMAN_CAPTURE_TOKEN}` }, signal: AbortSignal.timeout(5000) });
     if (!res.ok) throw new Error("Screen capture permission is required in desktop settings.");
     return Buffer.from(await res.arrayBuffer());
   }

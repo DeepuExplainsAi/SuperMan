@@ -8,7 +8,7 @@ insult or demean anyone.
 
 ## Reporting
 
-Report unacceptable behaviour to the maintainers at **contact@orgo.ai** with "OpenMan code of conduct" in the subject.
+Report unacceptable behaviour to the maintainers at **contact@orgo.ai** with "SuperMan code of conduct" in the subject.
 Reports are reviewed promptly and kept confidential as far as possible. Maintainers will act according to the
 enforcement guidelines of the Contributor Covenant 2.1 (correction, warning, temporary ban, permanent ban).
 

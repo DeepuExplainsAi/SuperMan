@@ -3,23 +3,15 @@
 /**
  * Request gate for the app (`/app/**`). Next.js 16 calls this file "proxy" (it replaced "middleware").
  *
- * - No valid session cookie: redirect to `/signin?next=<path>`, which returns there after sign-in.
- * - Session, but the email is not in `ALLOWED_EMAILS`: drop the cookie and redirect to `/waitlist`.
- * - `INVITE_GATE=1` (staging): signed in but not on the `invites` list: redirect to `/waitlist`.
- * - Development bypass `OPENMAN_DEV_BYPASS=1` (`next dev` only; a production server refuses to start with it): let everything through.
+ * - Local mode only accepts loopback requests; there is no sign-in, so `/app/**` is open to this computer's user.
  * - `/api/**`: refuse cookie-authenticated state-changing requests from another site (CSRF, `csrf.ts`).
- *
- * The decision itself lives in `src/lib/session/gate.ts`.
  */
 import { isLocalMode } from "@/lib/local/paths";
 import { isLoopbackRequest } from "@/lib/session/bypass";
 import { NextResponse, type NextRequest } from "next/server";
 import { DOC_PAGES } from "@/app/docs/_lib/manifest";
 import { resolveShareToken } from "@/lib/db/shares";
-import { SESSION_COOKIE, decodeSession } from "@/lib/session/cookie";
-import { gateDecision } from "@/lib/session/gate";
-import { inviteGateOn, isAdmitted } from "@/lib/session/invites";
-import { isAuthDisabled } from "@/lib/supabase/config";
+import { SESSION_COOKIE } from "@/lib/session/cookie";
 import { csrfRefusal } from "@/lib/session/csrf";
 
 /** Every docs URL that is a real page. */
@@ -48,27 +40,7 @@ export async function proxy(request: NextRequest) {
     const path = pathname.replace(/\/+$/, "") || "/docs";
     return DOC_PATHS.has(path) ? NextResponse.next() : notFound(request);
   }
-  const decision = gateDecision({
-    pathname,
-    search: request.nextUrl.search,
-    cookie: request.cookies.get(SESSION_COOKIE)?.value,
-    authDisabled: isAuthDisabled,
-  });
-  if (decision.action === "allow") {
-    // Invite gate (staging): a signed-in person who is not (or no longer) on the list goes to the waitlist.
-    if (!isAuthDisabled && inviteGateOn()) {
-      const session = decodeSession(request.cookies.get(SESSION_COOKIE)?.value);
-      if (session && !(await isAdmitted(session.userId, session.email))) {
-        const res = NextResponse.redirect(new URL("/waitlist", request.url));
-        res.cookies.delete(SESSION_COOKIE);
-        return res;
-      }
-    }
-    return NextResponse.next();
-  }
-  const response = NextResponse.redirect(new URL(decision.location, request.url));
-  if (decision.action === "waitlist") response.cookies.delete(SESSION_COOKIE);
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

@@ -15,7 +15,7 @@ export const SUPABASE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISH
 export const isSupabaseConfigured = SUPABASE_URL !== "" && SUPABASE_PUBLISHABLE_KEY !== "";
 
 /**
- * Development bypass (`OPENMAN_DEV_BYPASS=1`, see `src/lib/session/bypass.ts`): `/app` is open and the session is a dev
+ * Development bypass (`SUPERMAN_DEV_BYPASS=1`, see `src/lib/session/bypass.ts`): `/app` is open and the session is a dev
  * user built from `ORGO_API_KEY`. Server only (browsers learn it from `/api/auth/session`). Never on in a production
  * server: one with the bypass set refuses to start (`src/instrumentation.ts`). The old `NEXT_PUBLIC_AUTH_DISABLED` is not read.
  */

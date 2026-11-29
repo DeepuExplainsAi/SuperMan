@@ -65,8 +65,8 @@ if (process.platform === 'darwin') {
   `]);
   console.log('PASS packaged macOS sharp/libvips native image processing');
 }
-run(process.execPath, ['scripts/local-production-smoke.mjs', '--executable', executable, '--server-root', serverRoot], { env: { ...process.env, OPENMAN_SMOKE_DEFAULT: '0' } });
-run(process.execPath, ['scripts/local-production-smoke.mjs', '--executable', executable, '--server-root', serverRoot], { env: { ...process.env, OPENMAN_SMOKE_DEFAULT: '1' } });
+run(process.execPath, ['scripts/local-production-smoke.mjs', '--executable', executable, '--server-root', serverRoot], { env: { ...process.env, SUPERMAN_SMOKE_DEFAULT: '0' } });
+run(process.execPath, ['scripts/local-production-smoke.mjs', '--executable', executable, '--server-root', serverRoot], { env: { ...process.env, SUPERMAN_SMOKE_DEFAULT: '1' } });
 
 // Launch the packaged GUI against isolated data. This does not simulate OS install wizards or permission dialogs.
 const data = await mkdtemp(join(process.cwd(), '.data-packaged-gui-'));
@@ -82,11 +82,11 @@ function forceGuiQuit() {
   }
 }
 try {
-  const guiEnv = { ...process.env, OPENMAN_APP_DATA: join(data, 'app'), OPENMAN_WORKSPACE: join(data, 'workspace'),
-    XDG_CONFIG_HOME: join(data, 'config'), OPENMAN_APP_PORT: '3091', OPENMAN_AGENT_PORT: '18652', OPENMAN_WS_PORT: '18653',
-    OPENMAN_CAPTURE_PORT: '18654', OPENMAN_DESKTOP_INSTANCE_TOKEN: randomBytes(32).toString('hex') };
+  const guiEnv = { ...process.env, SUPERMAN_APP_DATA: join(data, 'app'), SUPERMAN_WORKSPACE: join(data, 'workspace'),
+    XDG_CONFIG_HOME: join(data, 'config'), SUPERMAN_APP_PORT: '3091', SUPERMAN_AGENT_PORT: '18652', SUPERMAN_WS_PORT: '18653',
+    SUPERMAN_CAPTURE_PORT: '18654', SUPERMAN_DESKTOP_INSTANCE_TOKEN: randomBytes(32).toString('hex') };
   delete guiEnv.ELECTRON_RUN_AS_NODE;
-  delete guiEnv.OPENMAN_DESKTOP_DEV;
+  delete guiEnv.SUPERMAN_DESKTOP_DEV;
   application = await _electron.launch({ executablePath: executable, env: guiEnv,
     args: process.platform === 'linux' ? ['--no-sandbox'] : [], timeout: 180000 });
   guiDeadline = setTimeout(() => {

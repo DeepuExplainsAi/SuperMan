@@ -198,7 +198,7 @@ export async function createTask(store: Store, input: CreateTaskInput, opts: Cre
       connectors: context.connectors,
       ...(context.connectorLabels ? { connectorLabels: context.connectorLabels } : {}),
       ...(context.skills ? { skills: context.skills } : {}),
-      sessionId: `openman-${id}`,
+      sessionId: `superman-${id}`,
       runId: null,
       queue: [],
       ...(interaction ? { interaction } : {}),

@@ -10,9 +10,9 @@ const { values } = parseArgs({ options: { executable: { type: 'string' }, 'serve
 const executable = values.executable ? resolve(values.executable) : process.execPath;
 const serverRoot = resolve(values['server-root'] || '.next/standalone');
 const root = await mkdtemp(join(process.cwd(), '.data-production-test-'));
-const port = Number(process.env.OPENMAN_TEST_PORT || 3087);
+const port = Number(process.env.SUPERMAN_TEST_PORT || 3087);
 const base = `http://127.0.0.1:${port}`;
-const defaultMode = process.env.OPENMAN_SMOKE_DEFAULT === "1";
+const defaultMode = process.env.SUPERMAN_SMOKE_DEFAULT === "1";
 let log = '', backend, model;
 try {
   model = createServer(async (req, res) => {
@@ -28,8 +28,8 @@ try {
   });
   await new Promise(r => model.listen(0, '127.0.0.1', r));
   backend = spawn(executable, ['--require', fileURLToPath(new URL('./offline-network-guard.cjs', import.meta.url)), join(serverRoot, 'server.js')], { cwd: serverRoot, env: {
-    ...process.env, ...(values.executable ? { ELECTRON_RUN_AS_NODE: '1' } : {}), NODE_ENV: 'production', HOSTNAME: '127.0.0.1', PORT: String(port), OPENMAN_LOCAL_MODE: defaultMode ? '' : '1', NEXT_PUBLIC_SUPABASE_URL: defaultMode ? '' : 'https://force-local-test.supabase.co',
-    OPENMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', OPENMAN_APP_DATA: root, OPENMAN_WORKSPACE: join(root, 'workspace'), OPENMAN_AGENT_PORT: '18642', OPENMAN_WS_PORT: '18643', OPENMAN_NETWORK_AUDIT: join(root, 'network-attempts'),
+    ...process.env, ...(values.executable ? { ELECTRON_RUN_AS_NODE: '1' } : {}), NODE_ENV: 'production', HOSTNAME: '127.0.0.1', PORT: String(port), SUPERMAN_LOCAL_MODE: defaultMode ? '' : '1', NEXT_PUBLIC_SUPABASE_URL: defaultMode ? '' : 'https://force-local-test.supabase.co',
+    SUPERMAN_DESKTOP_INSTANCE_TOKEN: 'test-desktop-instance-token', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_AGENT_PORT: '18642', SUPERMAN_WS_PORT: '18643', SUPERMAN_NETWORK_AUDIT: join(root, 'network-attempts'),
   }, stdio: ['ignore', 'pipe', 'pipe'] });
   backend.stdout.on('data', data => { log = (log + data).slice(-20000); }); backend.stderr.on('data', data => { log = (log + data).slice(-20000); });
   const deadline = Date.now() + 90000;
@@ -50,13 +50,11 @@ try {
   assert.equal((await request('/api/local/ready', 'GET', undefined, {Authorization:'Bearer test-desktop-instance-token'})).ready, true);
   assert.equal((await fetch(base + '/api/local/ready', {headers:{Authorization:'Bearer test-desktop-instance-token',Origin:base}})).status,403);
   assert.equal((await request('/api/me')).user.plan, 'Local');
-  assert.equal((await request('/api/me/provision')).state, 'ready');
-  assert.equal((await request('/api/me/provision', 'POST')).state, 'ready');
   const computers = await request('/api/computers'); assert(JSON.stringify(computers).includes('local-host'));
   assert((await request('/api/computers/local-host/terminal', 'POST')).ticket);
   assert.equal(await new Promise((resolve, reject) => { const req = httpRequest(base + '/api/tasks', { headers: { Host: 'evil.example' } }, res => { res.resume(); resolve(res.statusCode); }); req.on('error', reject); req.end(); }), 403);
   assert.equal((await fetch(base + '/api/tasks', { method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
-  await request('/api/local/models', 'PUT', { provider: 'ollama', model: 'smoke', baseUrl: `http://127.0.0.1:${model.address().port}/v1` });
+  await request('/api/local/models', 'PUT', { provider: 'ollama', model: 'smoke', skipTest: true, baseUrl: `http://127.0.0.1:${model.address().port}/v1` });
   const created = await request('/api/tasks', 'POST', { prompt: 'Write the local production smoke test file.', mode: 'standard', interaction: 'agent' });
   const taskId = created.task.id;
   const connector = await request('/api/connectors/custom', 'POST', {kind:'mcp',name:'Production MCP',transport:'http',url:`http://127.0.0.1:${model.address().port}/mcp`});

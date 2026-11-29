@@ -9,7 +9,7 @@ const val = () => p.eval(`document.querySelector('main textarea').value`);
 const heading = () => p.eval(`document.querySelector('[role="dialog"] h2:not(.sr-only)')?.innerText ?? document.querySelector('[role="dialog"]')?.innerText.split('\\n')[0] ?? null`);
 const closeAll = async () => { for (let i = 0; i < 3 && ((await dlg()) || (await menu())); i++) await p.press("Escape"); };
 await p.eval(`0`); await p.goto("/app", 3500);
-await p.eval(`['openman:pref:connectors.added','composer-prefs'].forEach(k=>localStorage.removeItem(k)); Object.keys(localStorage).filter(k=>k.startsWith('openman:pref:sidebar.section')).forEach(k=>localStorage.removeItem(k))`); await p.reload(3200);
+await p.eval(`['superman:pref:connectors.added','composer-prefs'].forEach(k=>localStorage.removeItem(k)); Object.keys(localStorage).filter(k=>k.startsWith('superman:pref:sidebar.section')).forEach(k=>localStorage.removeItem(k))`); await p.reload(3200);
 check("/app loads without console errors", flushLogs("/app").filter((l) => !l.startsWith("WARN")).length === 0);
 
 /* sidebar: the grouping */
@@ -35,7 +35,7 @@ await p.goto("/app", 3000);
 /* user menu */
 await step("user menu: opens, Escape closes", async () => { await p.click('[aria-label^="Account menu"]', 500); const o = await menu(); await p.press("Escape"); return o && !(await menu()); });
 await step("user menu: outside click closes", async () => { await p.click('[aria-label^="Account menu"]', 500); await p.clickAt(900, 520); await sleep(400); return !(await menu()); });
-for (const [i, label, want] of [[0, "Upgrade", /Upgrade OpenMan/], [1, "Credits", /Usage & Billing/], [2, "Account", /^Account/], [3, "Settings", /^General/]]) await step(`user menu: ${label}`, async () => { await p.click('[aria-label^="Account menu"]', 500); await p.click(`[role="menu"] [role="menuitem"] >> ${i}`, 900); const h = await heading(); await closeAll(); return want.test(h || ""); });
+for (const [i, label, want] of [[0, "Upgrade", /Upgrade SuperMan/], [1, "Credits", /Usage & Billing/], [2, "Account", /^Account/], [3, "Settings", /^General/]]) await step(`user menu: ${label}`, async () => { await p.click('[aria-label^="Account menu"]', 500); await p.click(`[role="menu"] [role="menuitem"] >> ${i}`, 900); const h = await heading(); await closeAll(); return want.test(h || ""); });
 await step("user menu: Homepage is a link to the site", async () => { await p.click('[aria-label^="Account menu"]', 500); const h = await p.eval(`[...document.querySelectorAll('[role="menu"] a')].map(a=>a.getAttribute('href'))`); await p.press("Escape"); return h.includes("/?index=1"); });
 for (const label of ["Get help", "Docs"]) await step(`user menu: ${label} is a link`, async () => { await p.click('[aria-label^="Account menu"]', 500); const ok = await p.eval(`[...document.querySelectorAll('[role="menu"] a')].some(a => a.innerText.includes(${JSON.stringify(label)}) && a.getAttribute('href'))`); await p.press("Escape"); return ok; });
 
@@ -51,18 +51,18 @@ const modeLabel = () => p.eval(`document.querySelector('[aria-label^="Agent mode
 await step("mode picker: Max keeps the menu open and shows Effort and Speed", async () => { await p.click('[aria-label^="Agent mode"]', 500); await p.click('[role="menu"] [role="menuitem"] >> 0', 500); return (await menu()) && (await p.has("text=Effort")) && (await p.has("text=Speed")); });
 await step("mode picker: Effort and Speed respond", async () => { await p.click("text=Ultra", 300); await p.click("text=Fast", 300); return p.eval(`[...document.querySelectorAll('[role="menuitemradio"][aria-checked="true"]')].map(e=>e.innerText.trim()).join() === "Ultra,Fast"`); });
 await step("mode picker: Escape closes", async () => { await p.press("Escape"); return !(await menu()) && /Max/.test(await modeLabel()); });
-for (const [i, want] of [[1, "OpenMan"], [3, "Your own key"], [2, "OpenMan Lite"]]) await step(`mode picker: ${want}`, async () => { await p.click('[aria-label^="Agent mode"]', 500); await p.click(`[role="menu"] [role="menuitem"] >> ${i}`, 500); return (await modeLabel()) === want && !(await menu()); });
+for (const [i, want] of [[1, "SuperMan"], [3, "Your own key"], [2, "SuperMan Lite"]]) await step(`mode picker: ${want}`, async () => { await p.click('[aria-label^="Agent mode"]', 500); await p.click(`[role="menu"] [role="menuitem"] >> ${i}`, 500); return (await modeLabel()) === want && !(await menu()); });
 await step("mode picker: outside click closes", async () => { await p.click('[aria-label^="Agent mode"]', 500); await p.clickAt(900, 560); await sleep(400); return !(await menu()); });
 
 /* top bar */
-await step("top bar: Upgrade opens the upgrade modal", async () => { await p.click("header button >> 1", 800); const h = await heading(); await closeAll(); return /Upgrade OpenMan/.test(h || ""); });
+await step("top bar: Upgrade opens the upgrade modal", async () => { await p.click("header button >> 1", 800); const h = await heading(); await closeAll(); return /Upgrade SuperMan/.test(h || ""); });
 await step("credits pill: shows dollars (or only its icon when Orgo will not tell; never a dash), popover opens, Escape closes", async () => { const label = await p.eval(`document.querySelector('header [aria-label$="redits"]')?.getAttribute('aria-label') ?? ''`); const text = await p.eval(`document.querySelector('header [aria-label$="redits"]')?.innerText.trim() ?? ''`); await p.click('header [aria-label$="redits"]', 500); const o = await dlg(); await p.press("Escape"); return (/^\$[\d,.]+ credits$/.test(label) || (label === "Credits" && text === "")) && !text.includes("—") && o && !(await dlg()); });
 await step("credits pill: Usage & billing opens Usage & Billing", async () => { await p.click('header [aria-label$="redits"]', 500); await p.click("text=Usage & billing", 800); const h = await heading(); await closeAll(); return h === "Usage & Billing"; });
 // The promo card alternates every 8 s: wait until the wanted face is fully shown before clicking it.
 const promoShown = async (title) => { for (let i = 0; i < 40; i++) { if (await p.eval(`[...document.querySelectorAll('aside button[aria-hidden="false"]')].some((b) => b.innerText.includes(${JSON.stringify(title)}) && getComputedStyle(b).opacity === "1")`)) return true; await sleep(500); } return false; };
 await step("Earn credits card states Orgo's referral terms and opens orgo.ai/affiliates", async () => { await promoShown("Invite a friend, get $50"); const t = await p.eval(`document.querySelector('aside button[aria-hidden="false"]').innerText`); await p.eval(`window.__opened = null; window.open = (u) => { window.__opened = u; return null; }`); await p.click('aside button[aria-hidden="false"] >> 0', 500); return /every friend who subscribes/.test(t) && (await p.eval(`window.__opened`)) === "https://www.orgo.ai/affiliates"; });
 await step("promo cards make no 50% OFF promise", async () => !(await p.eval(`document.querySelector('aside').innerText.includes('50% OFF')`)));
-await step("Need more room card opens the upgrade modal", async () => { await promoShown("Need more room?"); await p.click('aside button[aria-hidden="false"] >> 0', 800); const h = await heading(); await closeAll(); return /Upgrade OpenMan/.test(h || ""); });
+await step("Need more room card opens the upgrade modal", async () => { await promoShown("Need more room?"); await p.click('aside button[aria-hidden="false"] >> 0', 800); const h = await heading(); await closeAll(); return /Upgrade SuperMan/.test(h || ""); });
 
 /* home */
 // The headline cards depend on which generators work for this user: Website is always first, the rest come from

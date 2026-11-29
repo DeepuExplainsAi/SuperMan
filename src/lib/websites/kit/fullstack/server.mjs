@@ -1,7 +1,7 @@
-// Full-stack site server (OpenMan template). No dependencies: Node 22+ with node:sqlite.
-// - Database: SQLite at <site>/.openman/data/app.db (never published, never committed). Tables are made in routes.mjs.
+// Full-stack site server (SuperMan template). No dependencies: Node 22+ with node:sqlite.
+// - Database: SQLite at <site>/.superman/data/app.db (never published, never committed). Tables are made in routes.mjs.
 // - Sign-in: email + password (scrypt), session cookie, roles ("admin" for the first account, then "user").
-// - Files: POST /api/uploads (signed in) stores into <site>/.openman/uploads, served at /uploads/<name>.
+// - Files: POST /api/uploads (signed in) stores into <site>/.superman/uploads, served at /uploads/<name>.
 // - Secrets: <site>/.env (written by the app from the dashboard's Secrets tab; never published or committed), in process.env.
 // - AI: POST /api/ai for signed-in users when the owner turned AI on (OM_AI_ENABLED=1); the model credential stays on
 //   this computer and is never sent to the browser.
@@ -19,8 +19,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const siteDir = path.resolve(process.env.OM_SITE_DIR || here);
 const port = Number(process.env.PORT || 3000);
 const publicDir = path.join(here, "public");
-const dataDir = path.join(siteDir, ".openman", "data");
-const uploadDir = path.join(siteDir, ".openman", "uploads");
+const dataDir = path.join(siteDir, ".superman", "data");
+const uploadDir = path.join(siteDir, ".superman", "uploads");
 fs.mkdirSync(dataDir, { recursive: true });
 fs.mkdirSync(uploadDir, { recursive: true });
 loadEnv(siteDir);

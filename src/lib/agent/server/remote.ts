@@ -52,7 +52,7 @@ export function remoteComputerId(target: RunTarget | undefined): string | null {
  * clean up after a restart without storing it, and nobody without the secret can guess it.
  */
 export function remoteHandle(taskId: string): string {
-  const secret = process.env.APP_ENCRYPTION_KEY || process.env.SESSION_SECRET || process.env.HERMES_API_KEY || "openman";
+  const secret = process.env.APP_ENCRYPTION_KEY || process.env.SESSION_SECRET || process.env.HERMES_API_KEY || "superman";
   return `t${createHash("sha256").update(`${secret}:remote:${taskId}`).digest("base64url").slice(0, 31)}`;
 }
 
@@ -111,7 +111,7 @@ export async function connectTarget(ownerId: string, taskId: string, computerId:
   if (!token) throw new Error(`Orgo didn't give access to ${name}.`);
   const handle = remoteHandle(taskId);
   const blob = Buffer.from(JSON.stringify({ api: orgo.baseUrl, computer_id: listed.id, token, os, name })).toString("base64");
-  const wrote = await orgo.bash(homeId, `umask 077; mkdir -p "$HOME/.openman/targets" && echo '${blob}' | base64 -d > "$HOME/.openman/targets/${handle}.json" && echo OK`, 30);
+  const wrote = await orgo.bash(homeId, `umask 077; mkdir -p "$HOME/.superman/targets" && echo '${blob}' | base64 -d > "$HOME/.superman/targets/${handle}.json" && echo OK`, 30);
   if (!wrote.output.includes("OK")) throw new Error("Couldn't connect your agent computer to the task's computer.");
   return { handle, computerId: listed.id, name, os };
 }
@@ -121,7 +121,7 @@ export async function disconnectTarget(ownerId: string, taskId: string): Promise
   const orgo = orgoClientFor(ownerId);
   const homeId = computerFor(ownerId)?.computerId;
   if (!orgo || !homeId) return;
-  await orgo.bash(homeId, `rm -f "$HOME/.openman/targets/${remoteHandle(taskId)}.json"`, 20).catch((err) => console.warn(`[remote] could not disconnect task ${taskId}:`, errorText(err)));
+  await orgo.bash(homeId, `rm -f "$HOME/.superman/targets/${remoteHandle(taskId)}.json"`, 20).catch((err) => console.warn(`[remote] could not disconnect task ${taskId}:`, errorText(err)));
 }
 
 const OS_LABEL: Record<string, string> = { linux: "Linux", windows: "Windows", macos: "macOS" };

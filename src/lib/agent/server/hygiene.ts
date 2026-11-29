@@ -11,6 +11,8 @@
  */
 import { isLocalMode, taskDir } from "@/lib/local/paths";
 import { rm } from "node:fs/promises";
+import { dirname } from "node:path";
+import { isUploadPath } from "@/lib/agent/attachments";
 import { db } from "@/lib/db/client";
 import { listTaskRows, updateTaskRow } from "@/lib/db/tasks";
 import { idleDays, SWEEP_EVERY_MS, SWEEP_MAX_FILE_BYTES, SWEEP_MAX_TASKS_PER_USER } from "@/lib/limits/workspace";
@@ -70,8 +72,8 @@ export async function sweepUser(userId: string, now = Date.now(), days = idleDay
     else kept.push(t.id);
   }
   if (!ready.length) return { swept: [], kept };
-  const uploads = ready.flatMap((t) => Object.values(t.meta.files ?? {}).map((f) => /^(\/root\/uploads\/[a-f0-9]{24})\//.exec(f.path)?.[1] ?? "")).filter(Boolean);
-  const out = isLocalMode() ? (await Promise.all(ready.map((t) => rm(taskDir(t.id), { recursive: true, force: true }))), { output: `OM_SWEPT ${ready.length}` }) : await orgo.bash(home, sweepScript(ready.map((t) => t.id), [...new Set(uploads)]), 120);
+  const uploads = ready.flatMap((t) => Object.values(t.meta.files ?? {}).map((f) => uploadFolder(f.path))).filter(Boolean);
+  const out = isLocalMode() ? await sweepLocal(ready.map((t) => t.id), [...new Set(uploads)]) : await orgo.bash(home, sweepScript(ready.map((t) => t.id), [...new Set(uploads)]), 120);
   if (!/OM_SWEPT \d+/.test(out.output)) throw new Error("the sweep did not finish on the computer");
   const at = new Date(now).toISOString();
   for (const t of ready) forgetTaskFolder(t.id);
@@ -105,4 +107,16 @@ export async function sweepIdleWorkspaces(opts: { force?: boolean; now?: number 
     g.__omSweeping = null;
   });
   return g.__omSweeping;
+}
+
+/** `<uploadsDir>/<id>` for an uploaded file path, else "". */
+function uploadFolder(path: string): string {
+  const dir = dirname(path);
+  return isUploadPath(path) ? dir : "";
+}
+
+async function sweepLocal(taskIds: string[], uploadDirs: string[]): Promise<{ output: string }> {
+  const dirs = [...taskIds.map(taskDir), ...uploadDirs];
+  await Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true })));
+  return { output: `OM_SWEPT ${taskIds.length}` };
 }

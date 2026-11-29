@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Organic Intelligence, Inc.
 /**
- * The Orgo REST API (https://www.orgo.ai/api) acting as one user, with that user's own key.
+ * Legacy typed facade. It makes NO network requests: `request()` always refuses, and in local mode the constructor returns the loopback host client.
  * Server only: the key never reaches a browser, and several answers (computers, VNC) carry root passwords.
  *
  * Shapes follow orgo-web's handlers (see ../research/orgo-web-*.md); only the fields this app reads are typed.
@@ -10,8 +10,7 @@
 
 import { isLocalMode } from "@/lib/local/paths";
 import { LocalHostClient } from "@/lib/local/host-client";
-export const ORGO_ORIGIN = (process.env.ORGO_ORIGIN?.trim() || "https://www.orgo.ai").replace(/\/+$/, "");
-export const ORGO_API_BASE = (process.env.ORGO_API_BASE?.trim() || `${ORGO_ORIGIN}/api`).replace(/\/+$/, "");
+export const ORGO_API_BASE = "http://127.0.0.1";
 
 /** A refusal or failure from Orgo. `message` is Orgo's own sentence, safe to show to the user. */
 export class OrgoError extends Error {
@@ -241,40 +240,13 @@ export class OrgoClient {
   }
 
   /** Raw authenticated request against the Orgo API as this user. `path` starts with `/` and excludes `/api`. */
-  async request<T = unknown>(method: string, path: string, body?: unknown, { timeoutMs = 20_000, guard }: RequestOptions = {}): Promise<T> {
+  async request<T = unknown>(method: string, path: string, _body?: unknown, { guard }: RequestOptions = {}): Promise<T> {
     const verb = method.toUpperCase() as Method;
     if (verb !== "GET") {
       this.#guard?.(verb, path);
       guard?.(verb, path);
     }
-    let res: Response;
-    try {
-      res = await fetch(`${this.baseUrl}${path}`, {
-        method: verb,
-        headers: { Authorization: `Bearer ${this.#apiKey}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
-        body: body === undefined ? undefined : JSON.stringify(body),
-        cache: "no-store",
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-    } catch (err) {
-      const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-      throw new OrgoError(timedOut ? "Orgo took too long to answer." : "Orgo could not be reached.", 0, timedOut ? "timeout" : "unreachable");
-    }
-    const text = await res.text().catch(() => "");
-    let json: unknown = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      // Not JSON: handled below.
-    }
-    if (!res.ok) {
-      const record = (json && typeof json === "object" ? json : {}) as { error?: unknown; message?: unknown; code?: unknown; error_code?: unknown };
-      const said = typeof record.error === "string" ? record.error : typeof record.message === "string" ? record.message : "";
-      const code = typeof record.code === "string" ? record.code : typeof record.error_code === "string" ? record.error_code : undefined;
-      const retry = Number(res.headers.get("retry-after"));
-      throw new OrgoError(said || `Orgo answered ${res.status}.`, res.status, code, Number.isFinite(retry) && retry > 0 ? retry : undefined);
-    }
-    return json as T;
+    throw new OrgoError("Cloud computers are not part of SuperMan; this build only talks to this computer.", 410, "cloud_removed");
   }
 
   #need(workspaceId?: string | null): string {
@@ -382,9 +354,9 @@ export class OrgoClient {
   vncPassword(id: string) {
     return this.request<{ password: string; desktop_api_token?: string }>("GET", `/computers/${enc(id)}/vnc-password`);
   }
-  /** `wss://www.orgo.ai/desktops/{id}/ws/websockify?token=<password>`; built server side, handed to the viewer only. */
+  /** `ws://127.0.0.1/desktops/{id}/ws/websockify?token=<password>`; built server side, handed to the viewer only. */
   vncSocketUrl(id: string, password: string): string {
-    return `wss://${new URL(this.baseUrl).host}/desktops/${enc(id)}/ws/websockify?token=${encodeURIComponent(password)}`;
+    return `ws://127.0.0.1/desktops/${enc(id)}/ws/websockify?token=${encodeURIComponent(password)}`;
   }
 
   /* ---- the agent on a computer ---- */
@@ -423,67 +395,6 @@ export class OrgoClient {
   }
 }
 
-/* ---------------------------------------------------------------- device-code sign-in (no key yet) */
-
-export interface DeviceStart {
-  device_code: string;
-  user_code: string;
-  verification_uri: string;
-  verification_uri_complete: string;
-  interval: number;
-  expires_in: number;
-}
-
-export type DevicePoll =
-  | { status: "pending"; interval: number }
-  | { status: "denied" | "expired" }
-  | { status: "approved"; api_key: string; key_id: string; user: { id: string; email: string } };
-
-async function publicPost<T>(path: string, body: unknown): Promise<{ status: number; json: T | null; retryAfter?: number }> {
-  if (isLocalMode()) throw new OrgoError("Device sign-in is not used in local desktop mode.", 400, "local_mode");
-  let res: Response;
-  try {
-    res = await fetch(`${ORGO_API_BASE}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
-    });
-  } catch {
-    throw new OrgoError("Orgo could not be reached.", 0, "unreachable");
-  }
-  const text = await res.text().catch(() => "");
-  let json: T | null = null;
-  try {
-    json = text ? (JSON.parse(text) as T) : null;
-  } catch {
-    // ignored
-  }
-  const retry = Number(res.headers.get("retry-after"));
-  return { status: res.status, json, retryAfter: Number.isFinite(retry) && retry > 0 ? retry : undefined };
-}
-
-/** `POST /api/cli/auth/start`. Orgo allows 20 starts an hour per calling address. */
-export async function startDeviceSignIn(client: string, hostname?: string): Promise<DeviceStart> {
-  const { status, json, retryAfter } = await publicPost<DeviceStart & { error?: string }>("/cli/auth/start", { client: client.slice(0, 64), ...(hostname ? { hostname: hostname.slice(0, 128) } : {}) });
-  if (status === 429) throw new OrgoError(json?.error || "Too many sign-in attempts from this server. Try again later.", 429, "rate_limited", retryAfter);
-  if (status !== 200 || !json?.device_code || !json.user_code) throw new OrgoError(json?.error || "Orgo could not start sign-in.", status || 502, "start_failed");
-  return json;
-}
-
-/** `POST /api/cli/auth/poll`. The key comes back exactly once. */
-export async function pollDeviceSignIn(deviceCode: string): Promise<DevicePoll> {
-  const { status, json } = await publicPost<{ status?: string; interval?: number; api_key?: string; key_id?: string; user?: { id: string; email: string }; error?: string }>("/cli/auth/poll", { device_code: deviceCode });
-  // 429 carries the same answer plus slow_down.
-  if (status === 429) return { status: "pending", interval: json?.interval ?? 7 };
-  if (status === 404) return { status: "expired" };
-  if (!json || (status !== 200 && !json.status)) throw new OrgoError(json?.error || "Orgo could not check the sign-in.", status || 502, "poll_failed");
-  if (json.status === "approved" && json.api_key && json.user?.id) return { status: "approved", api_key: json.api_key, key_id: json.key_id ?? "", user: json.user };
-  if (json.status === "denied" || json.status === "expired") return { status: json.status };
-  return { status: "pending", interval: json.interval ?? 2 };
-}
-
 /* ---------------------------------------------------------------- plans */
 
 /** Orgo's tier key as the plan name Orgo shows. Legacy tiers keep their old names. */
@@ -514,13 +425,4 @@ export function planLabel(tier: string | null | undefined): string {
     default:
       return tier!.charAt(0).toUpperCase() + tier!.slice(1);
   }
-}
-
-/** Upgrade tiers Orgo sells, by the names OpenMan shows. */
-export const UPGRADE_TIERS = { starter: "hacker_v2", growth: "startup_v2", scale: "scale_v2" } as const;
-
-/** The orgo.ai page that opens Plan & billing with that plan marked. Never call `/api/checkout` with a key: it charges at once. */
-export function upgradeUrl(tier: string): string | null {
-  const key = (UPGRADE_TIERS as Record<string, string>)[tier.toLowerCase()] ?? (Object.values(UPGRADE_TIERS) as string[]).find((t) => t === tier);
-  return key ? `${ORGO_ORIGIN}/settings/billing?upgrade=${encodeURIComponent(key)}#plans` : null;
 }

@@ -49,7 +49,7 @@ export interface OrgoComputer {
 }
 
 export function wsPort(): number {
-  return Number(process.env.OPENMAN_WS_PORT || "8643");
+  return Number(process.env.SUPERMAN_WS_PORT || "8643");
 }
 
 export function localHostComputer(): OrgoComputer {
@@ -210,7 +210,7 @@ export class LocalHostClient {
 
   /** Local desktop stream URL (no VNC password needed on loopback). */
   async vncPassword(_id: string) {
-    return { password: "", desktop_api_token: process.env.OPENMAN_DESKTOP_TOKEN || "" };
+    return { password: "", desktop_api_token: process.env.SUPERMAN_DESKTOP_TOKEN || "" };
   }
   vncSocketUrl(_id: string, _password = ""): string {
     return `ws://127.0.0.1:${wsPort()}/ws/desktop`;
@@ -281,7 +281,7 @@ function runShell(shell: string, args: string[], command: string, timeoutMs: num
     const isWin = osPlatform() === "win32";
     const child = spawn(shell, args, {
       cwd: workspaceDir(),
-      env: { ...hostEnvironment(), OPENMAN_HOME: workspaceDir(), HOME: homedir() },
+      env: { ...hostEnvironment(), SUPERMAN_HOME: workspaceDir(), HOME: homedir() },
       windowsHide: true, detached: !isWin,
       stdio: ["pipe", "pipe", "pipe"],
     });

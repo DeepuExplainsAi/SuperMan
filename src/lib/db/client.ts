@@ -3,7 +3,7 @@
 /**
  * Server-only database client (see docs/ARCHITECTURE.md, "Data").
  *
- * Two backends, selected by `OPENMAN_LOCAL_MODE` (default ON):
+ * Two backends, selected by `SUPERMAN_LOCAL_MODE` (default ON):
  *
  *  - Local Desktop Mode (the default): an embedded `@electric-sql/pglite` Postgres database persisted to
  *    `<appDataDir>/pgdata`, speaking the Supabase query-builder API the app's repositories already use. No

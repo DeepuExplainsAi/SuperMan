@@ -26,7 +26,7 @@
  *  4. desktop_grants  Removes blanket `cua:*` entries from `command_allowlist` (default and every profile), so
  *                   each desktop action reaches the relay, which applies the user's per-app permissions.
  *  5. automations_mcp `mcp_servers.automations` -> `$APP_PUBLIC_URL/api/automations/mcp` with this user's token.
- *  6. remote_profile  The `om-remote` Hermes profile and `~/.openman/` (tasks run on a chosen computer).
+ *  6. remote_profile  The `om-remote` Hermes profile and `~/.superman/` (tasks run on a chosen computer).
  *  6b. task_tools    `omtools` (task references and parallel tasks, answered by the relay through files, no credential
  *                   on the computer) in the default profile, and the `om-chat` profile for Chat and Plan modes.
  *  7. messaging_extras  Hermes' Slack and Telegram extras (`hermes pm install --extra slack --extra telegram`), so
@@ -75,10 +75,10 @@ print("OM_CONCURRENCY ${n}")
 PY`;
 }
 
-export const HOME_COMPUTER_NAME = "openman-home";
+export const HOME_COMPUTER_NAME = "superman-home";
 export const HERMES_TEMPLATE = "system/hermes-agent@1.1.17"; // 2 vCPU / 8 GB, Hermes v0.23.0
 export const HERMES_PORT = 8642;
-const PUBLIC_NAME = "openman";
+const PUBLIC_NAME = "superman";
 /** The recipe version. Bump it together with any step version below to roll a change out to existing computers. */
 export const SETUP_VERSION = 8;
 /** Per-step versions. A step runs when the account's recorded version for it differs (or the computer changed). */
@@ -270,7 +270,7 @@ echo OM_NOT_SETTLED`;
 
 /** `keyPath` is a staged secret file (`stageSecretFile`) holding the key as a JSON string; the script reads and deletes it. */
 function configureScript(keyPath: string): string {
-  if (!/^\/root\/\.openman\/incoming\/s-[0-9a-f]{24}\.json$/.test(keyPath)) throw new Error("Bad staged path.");
+  if (!/^\/root\/\.superman\/incoming\/s-[0-9a-f]{24}\.json$/.test(keyPath)) throw new Error("Bad staged path.");
   return `set -e
 umask 077
 export HOME=/root
@@ -282,14 +282,14 @@ BEFORE=$(fp)
 grep -vE '^(export[ \\t]+)?(API_SERVER_ENABLED|API_SERVER_KEY|API_SERVER_HOST|API_SERVER_PORT)=' "$F" > "$F.tmp" || true
 printf 'API_SERVER_ENABLED=true\\nAPI_SERVER_HOST=0.0.0.0\\nAPI_SERVER_PORT=${HERMES_PORT}\\nAPI_SERVER_KEY=%s\\n' "$K" >> "$F.tmp"
 mv -f "$F.tmp" "$F"; chmod 600 "$F"; unset K
-[ -f /root/.hermes/config.yaml.pre-openman.bak ] || cp -p /root/.hermes/config.yaml /root/.hermes/config.yaml.pre-openman.bak 2>/dev/null || true
+[ -f /root/.hermes/config.yaml.pre-superman.bak ] || cp -p /root/.hermes/config.yaml /root/.hermes/config.yaml.pre-superman.bak 2>/dev/null || true
 hermes config set model.provider anthropic >/dev/null
 ${MODEL_DEFAULT_SH}
 hermes config set agent.reasoning_effort high >/dev/null 2>&1 || true
 hermes config set platform_toolsets.api_server '[${TOOLSETS}]' >/dev/null
 hermes config set browser.headed true >/dev/null
 hermes config set approvals.mode smart >/dev/null
-echo om-setup-v${SETUP_VERSION} > /root/.hermes/.openman-setup
+echo om-setup-v${SETUP_VERSION} > /root/.hermes/.superman-setup
 AFTER=$(fp)
 [ "$BEFORE" != "$AFTER" ] && echo OM_CHANGED
 (nohup hermes pm install chromium >/dev/null 2>&1 &) || true
@@ -502,7 +502,7 @@ async function run(session: Session): Promise<ProvisionStatus> {
 
   let account = await getAccount(userId);
   const workspaceId = account?.workspaceId ?? session.workspaceId;
-  if (!workspaceId) throw new ProvisionError("Your Orgo account has no workspace yet. Open orgo.ai once, then try again.", "no_workspace");
+  if (!workspaceId) throw new ProvisionError("No workspace is available on this computer.", "no_workspace");
 
   // A computer that already works gets upgrades quietly: the app stays usable, so the status stays "ready".
   let upgrading = false;
@@ -617,7 +617,7 @@ async function run(session: Session): Promise<ProvisionStatus> {
     }
   }
 
-  // 6. The `om-remote` profile and ~/.openman/ (tasks that run on another of the user's computers).
+  // 6. The `om-remote` profile and ~/.superman/ (tasks that run on another of the user's computers).
   if (due("remote_profile")) {
     report("configuring_hermes", {}, "Preparing remote computers");
     const out = await timed("remote_profile", () => bashOk(orgo, id, `export HOME=/root\n${remoteSetupScript()}`, 120));
@@ -784,7 +784,7 @@ export async function resetHomeComputer(userId: string): Promise<void> {
 }
 
 /**
- * Computers (of `ids`) that are already another OpenMan sign-in's agent computer on this server, with who that is in
+ * Computers (of `ids`) that are already another SuperMan sign-in's agent computer on this server, with who that is in
  * words: another account's home computer, or the development setup's `ORGO_COMPUTER_ID`.
  */
 export async function computersInUse(userId: string, ids: string[]): Promise<Map<string, string>> {
@@ -793,7 +793,7 @@ export async function computersInUse(userId: string, ids: string[]): Promise<Map
   const envId = process.env.ORGO_COMPUTER_ID?.trim();
   if (envId && ids.includes(envId)) out.set(envId, "this server's development setup");
   const { data } = await db().from("accounts").select("user_id,home_computer_id").in("home_computer_id", ids).neq("user_id", userId);
-  for (const row of (data ?? []) as { user_id: string; home_computer_id: string }[]) if (!out.has(row.home_computer_id)) out.set(row.home_computer_id, row.user_id === "dev" ? "this server's development user" : "another OpenMan account");
+  for (const row of (data ?? []) as { user_id: string; home_computer_id: string }[]) if (!out.has(row.home_computer_id)) out.set(row.home_computer_id, row.user_id === "dev" ? "this server's development user" : "another SuperMan account");
   return out;
 }
 
@@ -819,7 +819,7 @@ export async function adoptComputer(session: Session, computerId: string): Promi
   const workspaceId = account?.workspaceId ?? session.workspaceId;
   if (!workspaceId) throw new AdoptRefused("Choose an Orgo workspace first.", 409);
   const computer = (await orgo.listComputers(workspaceId)).find((c) => c.id === computerId);
-  if (!computer) throw new AdoptRefused("That computer is not in your OpenMan workspace.", 404);
+  if (!computer) throw new AdoptRefused("That computer is not in your SuperMan workspace.", 404);
   const [candidate] = rankCandidates([computer], await computersInUse(session.userId, [computer.id]));
   if (!candidate.suitable) throw new AdoptRefused(candidate.note, 409);
   if (account?.homeComputerId !== computer.id) {

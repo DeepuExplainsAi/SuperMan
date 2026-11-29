@@ -57,13 +57,13 @@ export function classifyComputer(c: OrgoComputer): Candidate {
   const other = c.instance_details?.installedAgent;
   if (other && other !== "hermes") return no(`It already runs another agent (${other}).`);
   if ((base.cpu ?? MIN_CPU) < MIN_CPU || (base.ramGb ?? MIN_RAM_GB) < MIN_RAM_GB) return no(`Too small: the agent needs ${MIN_CPU} vCPU and ${MIN_RAM_GB} GB of memory or more.`);
-  if (hasHermes(c)) return { ...base, kind: "hermes", suitable: true, note: "Runs Orgo's Hermes agent. Setup only connects it to OpenMan." };
+  if (hasHermes(c)) return { ...base, kind: "hermes", suitable: true, note: "Runs Orgo's Hermes agent. Setup only connects it to SuperMan." };
   return { ...base, kind: "linux", suitable: true, note: "Plain Linux. Orgo installs the Hermes agent on it first, which takes a few minutes; whatever already runs on it keeps running." };
 }
 
 /**
  * Suitable ones first (Hermes before plain Linux), then the rest, each by name. `inUse` names computers that already
- * run another OpenMan sign-in's agent (setting one up here would replace that agent's key and cut it off).
+ * run another SuperMan sign-in's agent (setting one up here would replace that agent's key and cut it off).
  */
 export function rankCandidates(list: OrgoComputer[], inUse: ReadonlyMap<string, string> = new Map()): Candidate[] {
   const order: Record<CandidateKind, number> = { hermes: 0, linux: 1, unsuitable: 2 };

@@ -5,7 +5,7 @@
  * same event shapes Hermes sends, so the relay, storage and UI are exercised end to end.
  *
  * Words in the prompt switch on the optional branches: "approval"/"permission" raises an
- * approval request, "ask me"/"clarify" raises a question. `OPENMAN_MOCK_SPEED=5` plays 5x faster.
+ * approval request, "ask me"/"clarify" raises a question. `SUPERMAN_MOCK_SPEED=5` plays 5x faster.
  */
 import type { HermesEvent, HermesRunStatus, StartRunInput } from "./hermes";
 import type { Upstream } from "./upstream";
@@ -30,13 +30,13 @@ interface MockState {
   counter: number;
 }
 
-const g = globalThis as typeof globalThis & { __openmanMock?: MockState };
-const state: MockState = (g.__openmanMock ??= { runs: new Map(), turns: new Map(), counter: 0 });
+const g = globalThis as typeof globalThis & { __supermanMock?: MockState };
+const state: MockState = (g.__supermanMock ??= { runs: new Map(), turns: new Map(), counter: 0 });
 
 class Stopped extends Error {}
 
 function speed(): number {
-  const n = Number(process.env.OPENMAN_MOCK_SPEED);
+  const n = Number(process.env.SUPERMAN_MOCK_SPEED);
   return Number.isFinite(n) && n > 0 ? n : 1;
 }
 

@@ -3,7 +3,7 @@
 /**
  * Zero-config local bootstrap.
  *
- * On first launch OpenMan writes four 32-byte (64 hex char) secrets to a 0600-protected file under
+ * On first launch SuperMan writes four 32-byte (64 hex char) secrets to a 0600-protected file under
  * the app config directory and loads them into `process.env`. From then on `src/lib/crypto.ts`, the
  * session layer and the scheduler read them with no `scripts/setup.mjs` and no `.env.local` editing.
  *
@@ -94,7 +94,7 @@ export function ensureBootstrap(): LocalConfig {
     if (!process.env[key]) process.env[key] = secrets[key];
     else secrets[key] = process.env[key]!;
   }
-  if (!process.env.OPENMAN_LOCAL_MODE) process.env.OPENMAN_LOCAL_MODE = "1";
+  if (!process.env.SUPERMAN_LOCAL_MODE) process.env.SUPERMAN_LOCAL_MODE = "1";
 
   cached = { secrets, appDataDir: appDataDir(), workspaceDir: workspaceDir(), created };
   return cached;

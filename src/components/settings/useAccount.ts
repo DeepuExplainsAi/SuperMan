@@ -12,7 +12,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { brand } from "@/config/brand";
 import { useSession } from "@/lib/supabase/client";
 
-/** The Orgo side of `GET /api/me`: the workspace OpenMan works in, who pays, and orgo.ai links. */
+/** The Orgo side of `GET /api/me`: the workspace SuperMan works in, who pays. */
 export interface MeOrgo {
   keyScope: "account" | "workspace";
   via: "device" | "api_key" | "local" | "dev";

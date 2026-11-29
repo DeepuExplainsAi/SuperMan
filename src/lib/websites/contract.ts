@@ -5,11 +5,11 @@
  * as project instructions, `task.meta.instructions`), and the marker file the agent writes so the
  * server never has to parse prose.
  *
- * Marker: `<folder>/.openman/site.json`
+ * Marker: `<folder>/.superman/site.json`
  *   { "version": 1, "status": "ready", "template": "static" | "fullstack" | "vite-react", "title": "...",
  *     "port": <dev port>, "dev": "<command reading $PORT>", "build": "<command>" | null, "output": "<dir>",
  *     "features": ["database", "auth", "uploads", "ai"] }   (features: full-stack only)
- * Secrets the site needs: `<folder>/.openman/needs-secrets.json` = [{ "name": "STRIPE_KEY", "why": "..." }].
+ * Secrets the site needs: `<folder>/.superman/needs-secrets.json` = [{ "name": "STRIPE_KEY", "why": "..." }].
  */
 import { WEBSITE_PROMPT } from "./prompt";
 import { sitesDir, appDataDir, isLocalMode } from "@/lib/local/paths";
@@ -17,7 +17,7 @@ import { join } from "node:path";
 import type { SiteTemplate } from "./types";
 
 export const SITES_ROOT = sitesDir();
-export const MARKER = ".openman/site.json";
+export const MARKER = ".superman/site.json";
 
 export interface SiteMarker {
   version?: number;
@@ -33,7 +33,7 @@ export interface SiteMarker {
 
 /** Where the app installs its site kit on the computer (see kit-files.ts). */
 export const KIT_DIR = join(appDataDir(), "site-kit");
-export const NEEDS_SECRETS = ".openman/needs-secrets.json";
+export const NEEDS_SECRETS = ".superman/needs-secrets.json";
 
 export const TEMPLATES: Record<SiteTemplate, { label: string; dev: string; build: string | null; output: string; when: string; scaffold: string }> = {
   static: {
@@ -88,14 +88,14 @@ export function siteInstructions(site: { name: string; folder: string; devPort: 
     `4. Marker and preview: EARLY (as soon as an index page exists and, for vite-react, \`npm install\` has finished) write ${site.folder}/${MARKER} as JSON:`,
     `   {"version":1,"status":"ready","template":"<static|fullstack|vite-react>","title":"<site title>","port":${site.devPort},"dev":"<dev command>","build":<"npm run build" or null>,"output":<"dist" or ".">,"features":[<for fullstack: the ones you use of "database","auth","uploads","ai">]}`,
     `   Dev commands (they read $PORT): static = \`${t.static.dev}\`; fullstack = \`${t.fullstack.dev}\`; vite-react = \`${t["vite-react"].dev}\`.`,
-    `   Do NOT start the dev server yourself: within a few seconds of the marker appearing, the app starts it on port ${site.devPort} (log in .openman/dev.log) and shows the preview. Check it with \`curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:${site.devPort}/\` (wait and retry up to 30 s).`,
+    `   Do NOT start the dev server yourself: within a few seconds of the marker appearing, the app starts it on port ${site.devPort} (log in .superman/dev.log) and shows the preview. Check it with \`curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:${site.devPort}/\` (wait and retry up to 30 s).`,
     `   Rewrite the marker if anything in it changes. Do not publish the site and do not create public URLs; the app does that.`,
     `5. Use the same marker for every later change; never move the site to another port or folder.`,
     `6. Versions: after each finished change run \`cd ${site.folder} && git add -A && git commit -qm "<what changed, under 60 characters>"\`. Each commit is a version the user can roll back to. Never rewrite history.`,
-    `7. Keep node_modules, dist and .openman out of git (a .gitignore is already there). Keep the site responsive (it is previewed at desktop and phone widths).`,
-    `8. When the user asks for changes later, edit the same folder; the dev server hot-reloads or the user reloads the preview. If it stops answering, the app restarts it; read .openman/dev.log to find errors.`,
+    `7. Keep node_modules, dist and .superman out of git (a .gitignore is already there). Keep the site responsive (it is previewed at desktop and phone widths).`,
+    `8. When the user asks for changes later, edit the same folder; the dev server hot-reloads or the user reloads the preview. If it stops answering, the app restarts it; read .superman/dev.log to find errors.`,
     `9. Secrets (API keys, tokens): never ask the user to paste one into the chat and never write one into a file. Read it from process.env (fullstack) and list what you need in ${site.folder}/${NEEDS_SECRETS} as [{"name":"UPPER_SNAKE_NAME","why":"<one line>"}]; the user gets a form to enter each one, the app writes them to the site's .env (never published, never committed) and they appear in process.env without a restart. Say in the chat which secrets you need and why.`,
-    `10. The site's database lives in .openman/data/app.db and its page views, scheduled jobs and secrets are managed by the app's dashboard: do not build your own analytics, cron or .env handling.`,
+    `10. The site's database lives in .superman/data/app.db and its page views, scheduled jobs and secrets are managed by the app's dashboard: do not build your own analytics, cron or .env handling.`,
     `11. Finish with a short summary of what you built (and the template you used). Do not paste the marker or long code into the chat.`,
   ].join("\n");
 }

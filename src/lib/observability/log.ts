@@ -34,7 +34,7 @@ const minLevel = (): number => LEVELS[(process.env.LOG_LEVEL as LogLevel) ?? "in
 /** Keyed hash of a user id (16 hex). The key is `OPS_HASH_KEY`, else `SESSION_SECRET`; it is never written anywhere. */
 export function hashUser(userId: string | null | undefined): string | null {
   if (!userId) return null;
-  const key = process.env.OPS_HASH_KEY || process.env.SESSION_SECRET || "openman-ops";
+  const key = process.env.OPS_HASH_KEY || process.env.SESSION_SECRET || "superman-ops";
   return createHmac("sha256", key).update(`user:${userId}`).digest("hex").slice(0, 16);
 }
 
