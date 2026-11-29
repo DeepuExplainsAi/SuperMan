@@ -13,10 +13,10 @@ import { SESSION_COOKIE } from "@/lib/session/cookie";
 import { clearOrgoLink, readOrgoLink } from "@/lib/session/orgo-link";
 
 /**
- * DELETE /api/me/orgo: disconnect Orgo. Deletes the Orgo key OpenMan keeps (sealed) for this account, signs out every
+ * DELETE /api/me/orgo: disconnect Orgo. Deletes the Orgo key SuperMan keeps (sealed) for this account, signs out every
  * browser and stops background work that acts on Orgo (automations, inbound mail and calls) until the person signs in
  * again. Tasks, projects and the agent computer link are kept.
- * - A key OpenMan minted through Orgo's approval page is also revoked on Orgo (`DELETE /api/keys/{id}`).
+ * - A key SuperMan minted through Orgo's approval page is also revoked on Orgo (`DELETE /api/keys/{id}`).
  * - A key the person pasted (or this machine's key) is theirs: it is left on Orgo, and the answer says how to revoke it.
  * Answers `{ ok, revokedOnOrgo, keyId, revoke: { url, cli } }`.
  */

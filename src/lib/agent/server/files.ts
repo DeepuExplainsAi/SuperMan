@@ -115,7 +115,7 @@ export async function listTaskFiles(source: FileSource): Promise<TaskFile[]> {
 
 function cacheDir(taskId: string): string {
   if (!isValidTaskId(taskId)) throw new Error(`Invalid task id: ${taskId}`);
-  return path.join(process.env.OPENMAN_DATA_DIR || path.join(process.cwd(), ".data"), "files", taskId);
+  return path.join(process.env.SUPERMAN_DATA_DIR || path.join(process.cwd(), ".data"), "files", taskId);
 }
 
 interface CacheEntry {
@@ -166,8 +166,8 @@ export async function ensureCached(taskId: string, file: StoredFile, ownerId: st
   );
 }
 
-const g = globalThis as typeof globalThis & { __openmanFileFetches?: Map<string, Promise<Buffer>> };
-const inFlight = (g.__openmanFileFetches ??= new Map());
+const g = globalThis as typeof globalThis & { __supermanFileFetches?: Map<string, Promise<Buffer>> };
+const inFlight = (g.__supermanFileFetches ??= new Map());
 
 /** The file's bytes: the cached copy when it matches the current version, a fresh read otherwise. */
 /** The computer a task's files are on: the one it was given, else the home computer. */

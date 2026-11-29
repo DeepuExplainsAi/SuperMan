@@ -37,7 +37,7 @@ const skip = (label) => {
 /* ------------------------------------------------------------------ unit: bypass and local sign-in rules */
 
 const bypass = await jiti.import(path.join(root, "src/lib/session/bypass.ts"));
-const PUBLIC = "https://openman.example.com";
+const PUBLIC = "https://superman.example.com";
 const throws = (env) => {
   try {
     bypass.assertSafeStartup(env);
@@ -48,17 +48,17 @@ const throws = (env) => {
 };
 
 {
-  const msg = throws({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "1" });
-  ok(!!msg && /OPENMAN_DEV_BYPASS/.test(msg) && /will not start/.test(msg), "production server with OPENMAN_DEV_BYPASS=1 refuses to start, naming the setting");
-  ok(!!throws({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "true" }), "any truthy spelling of the bypass is refused in production");
+  const msg = throws({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "1" });
+  ok(!!msg && /SUPERMAN_DEV_BYPASS/.test(msg) && /will not start/.test(msg), "production server with SUPERMAN_DEV_BYPASS=1 refuses to start, naming the setting");
+  ok(!!throws({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "true" }), "any truthy spelling of the bypass is refused in production");
   ok(!!throws({ NODE_ENV: "production", NEXT_PUBLIC_AUTH_DISABLED: "1" }), "production server with the old NEXT_PUBLIC_AUTH_DISABLED refuses to start");
-  ok(!!throws({ NODE_ENV: "production", OPENMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", APP_PUBLIC_URL: PUBLIC }), "production server with local sign-in and a public APP_PUBLIC_URL refuses to start");
+  ok(!!throws({ NODE_ENV: "production", SUPERMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", APP_PUBLIC_URL: PUBLIC }), "production server with local sign-in and a public APP_PUBLIC_URL refuses to start");
   ok(throws({ NODE_ENV: "production", APP_PUBLIC_URL: PUBLIC }) === null, "a clean production environment starts");
-  ok(throws({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "0" }) === null, "OPENMAN_DEV_BYPASS=0 counts as off");
-  ok(throws({ NODE_ENV: "production", OPENMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", APP_PUBLIC_URL: "http://127.0.0.1:3000" }) === null, "local sign-in on a loopback production server (next start) is allowed");
-  ok(throws({ NODE_ENV: "development", OPENMAN_DEV_BYPASS: "1" }) === null, "next dev with the bypass starts");
-  ok(bypass.devBypassEnabled({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "1" }) === false, "the bypass is never on in production, even if the guard were skipped");
-  ok(bypass.devBypassEnabled({ NODE_ENV: "development", OPENMAN_DEV_BYPASS: "1" }) === true, "the bypass is on under next dev");
+  ok(throws({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "0" }) === null, "SUPERMAN_DEV_BYPASS=0 counts as off");
+  ok(throws({ NODE_ENV: "production", SUPERMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", APP_PUBLIC_URL: "http://127.0.0.1:3000" }) === null, "local sign-in on a loopback production server (next start) is allowed");
+  ok(throws({ NODE_ENV: "development", SUPERMAN_DEV_BYPASS: "1" }) === null, "next dev with the bypass starts");
+  ok(bypass.devBypassEnabled({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "1" }) === false, "the bypass is never on in production, even if the guard were skipped");
+  ok(bypass.devBypassEnabled({ NODE_ENV: "development", SUPERMAN_DEV_BYPASS: "1" }) === true, "the bypass is on under next dev");
   ok(bypass.devBypassEnabled({ NODE_ENV: "development", NEXT_PUBLIC_AUTH_DISABLED: "1" }) === false, "the old name no longer turns the bypass on");
   ok(bypass.startupProblems({ NODE_ENV: "development", NEXT_PUBLIC_AUTH_DISABLED: "1" }).warnings.length === 1, "the old name gets a rename warning in development");
   const { enforceSafeStartup } = await jiti.import(path.join(root, "src/lib/session/startup.ts"));
@@ -66,7 +66,7 @@ const throws = (env) => {
   const quiet = console.error;
   console.error = () => undefined;
   try {
-    enforceSafeStartup({ NODE_ENV: "production", OPENMAN_DEV_BYPASS: "1" }, (c) => {
+    enforceSafeStartup({ NODE_ENV: "production", SUPERMAN_DEV_BYPASS: "1" }, (c) => {
       code = c;
     });
   } finally {
@@ -81,11 +81,11 @@ const throws = (env) => {
 }
 
 {
-  const base = { OPENMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", __NEXT_PRIVATE_ORIGIN: "http://127.0.0.1:3000" };
+  const base = { SUPERMAN_LOCAL_SIGNIN: "1", ORGO_API_KEY: "sk_x", __NEXT_PRIVATE_ORIGIN: "http://127.0.0.1:3000" };
   const st = (env) => bypass.localSignInState(env);
   ok(st(base).enabled === true, "local sign-in: on with the flag, a key and a 127.0.0.1 bind");
   ok(st({ ...base, __NEXT_PRIVATE_ORIGIN: "http://[::1]:3000" }).enabled === true, "local sign-in: on with a ::1 bind");
-  ok(st({ ...base, OPENMAN_LOCAL_SIGNIN: "" }).reason === "off", "local sign-in: off without the explicit flag");
+  ok(st({ ...base, SUPERMAN_LOCAL_SIGNIN: "" }).reason === "off", "local sign-in: off without the explicit flag");
   ok(st({ ...base, ORGO_API_KEY: "" }).reason === "no_key", "local sign-in: off without ORGO_API_KEY");
   ok(st({ ...base, APP_PUBLIC_URL: PUBLIC }).reason === "public_url", "local sign-in: off when APP_PUBLIC_URL is public");
   ok(st({ ...base, __NEXT_PRIVATE_ORIGIN: "http://0.0.0.0:3000" }).reason === "not_loopback_bind", "local sign-in: off on a 0.0.0.0 bind");
@@ -95,13 +95,13 @@ const throws = (env) => {
   ok(bypass.isLoopbackRequest(H({ host: "127.0.0.1:3000" })) === true, "loopback request: Host 127.0.0.1");
   ok(bypass.isLoopbackRequest(H({ host: "192.168.1.5:3000" })) === false, "loopback request: a LAN Host is refused");
   ok(bypass.isLoopbackRequest(H({ host: "127.0.0.1:3000", "x-forwarded-for": "203.0.113.4" })) === false, "loopback request: a forwarded public client is refused");
-  ok(bypass.isLoopbackRequest(H({ host: "localhost:3000", "x-forwarded-host": "openman.example.com" })) === false, "loopback request: a public forwarded host is refused");
+  ok(bypass.isLoopbackRequest(H({ host: "localhost:3000", "x-forwarded-host": "superman.example.com" })) === false, "loopback request: a public forwarded host is refused");
 }
 
 {
   // The dev identity is unreachable with the bypass off: no fallback session, and orgoFor refuses a dev session.
-  const saved = { b: process.env.OPENMAN_DEV_BYPASS, o: process.env.NEXT_PUBLIC_AUTH_DISABLED };
-  process.env.OPENMAN_DEV_BYPASS = "";
+  const saved = { b: process.env.SUPERMAN_DEV_BYPASS, o: process.env.NEXT_PUBLIC_AUTH_DISABLED };
+  process.env.SUPERMAN_DEV_BYPASS = "";
   process.env.NEXT_PUBLIC_AUTH_DISABLED = "";
   try {
     const s = await jiti.import(path.join(root, "src/lib/session/index.ts"));
@@ -113,7 +113,7 @@ const throws = (env) => {
     );
     ok(refused instanceof Response && refused.status === 401, "bypass off: orgoFor refuses a dev session (background work included)");
   } finally {
-    process.env.OPENMAN_DEV_BYPASS = saved.b;
+    process.env.SUPERMAN_DEV_BYPASS = saved.b;
     process.env.NEXT_PUBLIC_AUTH_DISABLED = saved.o;
   }
 }
@@ -133,7 +133,7 @@ const throws = (env) => {
   ok(billingReadiness({ tier: "free", balanceCents: 0, payer: "you" }).ready === false, "no plan and no credit: setup is held and sent to Orgo billing");
   ok(billingReadiness({ tier: "free", balanceCents: 300, payer: "you" }).ready === true, "no plan but credit: setup runs by the hour");
   ok(billingReadiness({ tier: "hacker_v2", balanceCents: 0, payer: "you" }).ready === true, "a paid plan: setup goes ahead");
-  ok(billingReadiness({ tier: "free", balanceCents: null, payer: "owner" }).ready === null, "someone else's workspace: OpenMan cannot tell, and says so");
+  ok(billingReadiness({ tier: "free", balanceCents: null, payer: "owner" }).ready === null, "someone else's workspace: SuperMan cannot tell, and says so");
   const q = newComputerQuote("free");
   ok(q.hourlyUsd === COMPUTER_SIZES[0].hourlyUsd && q.billedAs === "hourly", "new computer quote: Orgo's hourly Medium price on Free");
   ok(newComputerQuote("hacker_v2").billedAs === "plan", "new computer quote: from the plan's room on a paid plan");
@@ -166,7 +166,7 @@ const get = (p, cookie) => fetch(`${BASE}${p}`, { headers: cookie ? { Cookie: co
 // Local sign-in is off unless explicitly enabled on a loopback-bound server with a loopback APP_PUBLIC_URL.
 {
   const res = await post("/api/auth/local", {});
-  if (anon.localSignIn) ok(res.status !== 404, "local sign-in offered and routed (OPENMAN_LOCAL_SIGNIN on this server)");
+  if (anon.localSignIn) ok(res.status !== 404, "local sign-in offered and routed (SUPERMAN_LOCAL_SIGNIN on this server)");
   else ok(res.status === 404, `local sign-in not offered here, and its route answers 404 (got ${res.status})`);
 }
 
@@ -237,7 +237,7 @@ if (jar) {
   if (me.orgo?.keyScope === "workspace") ok(me.credits?.balanceCents === null, "/api/me: balance reported as unknown for a workspace key (Orgo refuses it)");
   else ok(typeof me.credits?.balanceCents === "number", "/api/me: credit balance from Orgo");
   ok(!!me.orgo?.workspace?.id && !!me.orgo?.billing && /orgo/.test(me.orgo?.links?.billing ?? ""), "/api/me: workspace, billing readiness and Orgo links", me.orgo?.workspace ? `${me.orgo.workspace.computers} computers` : "");
-  if (process.env.ORGO_WORKSPACE_ID) ok(me.orgo?.workspace?.id === process.env.ORGO_WORKSPACE_ID.trim(), "/api/me: the key's workspace is the one OpenMan works in");
+  if (process.env.ORGO_WORKSPACE_ID) ok(me.orgo?.workspace?.id === process.env.ORGO_WORKSPACE_ID.trim(), "/api/me: the key's workspace is the one SuperMan works in");
 
   const wsRes = await get("/api/me/workspaces", jar);
   const ws = await wsRes.json();

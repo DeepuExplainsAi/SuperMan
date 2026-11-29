@@ -11,7 +11,7 @@ const startedAt = Date.now();
 export async function GET() {
   await connection();
   return Response.json(
-    { ok: true, service: "openman", at: new Date().toISOString(), uptimeSeconds: Math.round((Date.now() - startedAt) / 1000) },
+    { ok: true, service: "superman", at: new Date().toISOString(), uptimeSeconds: Math.round((Date.now() - startedAt) / 1000) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

@@ -10,7 +10,7 @@
 //   await s.cleanup();
 //
 // A real-user cookie always wins over the dev identity (`getSession` only falls back to the dev user when no valid
-// cookie is present), so this works while the dev server runs with OPENMAN_DEV_BYPASS=1. The throwaway user
+// cookie is present), so this works while the dev server runs with SUPERMAN_DEV_BYPASS=1. The throwaway user
 // has no Orgo account or computer: fine for a collaborator, whose runs use the owner's computer.
 import path from "node:path";
 import { loadEnv } from "./env.mjs";

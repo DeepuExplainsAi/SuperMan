@@ -37,7 +37,7 @@ export async function startSiteService(spec: SiteService): Promise<string> {
   if (spec.command || spec.program) {
     const shellCommand = spec.command?.replace(/\$PORT\b/g, process.platform === "win32" ? "$env:PORT" : "$PORT");
     const child = spawn(spec.program || resolveShell(), spec.program ? spec.args || [] : process.platform === "win32" ? ["-NoProfile", "-Command", shellCommand!] : ["-c", shellCommand!], {
-      cwd: folder, env: { ...hostEnvironment(), ...(spec.program === process.execPath && process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {}), OM_SITE_DIR: folder, OM_ROOT: spec.root, OM_PUBLISHED: spec.persistent ? "1" : "0", OPENMAN_SITE_KIT: join(appDataDir(), "site-kit"), PORT: String(spec.port), HOST: "127.0.0.1", HOSTNAME: "127.0.0.1" }, detached: process.platform !== "win32", windowsHide: true, stdio: "ignore",
+      cwd: folder, env: { ...hostEnvironment(), ...(spec.program === process.execPath && process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {}), OM_SITE_DIR: folder, OM_ROOT: spec.root, OM_PUBLISHED: spec.persistent ? "1" : "0", SUPERMAN_SITE_KIT: join(appDataDir(), "site-kit"), PORT: String(spec.port), HOST: "127.0.0.1", HOSTNAME: "127.0.0.1" }, detached: process.platform !== "win32", windowsHide: true, stdio: "ignore",
     });
     entry.process = child;
     let launchError: Error | undefined;

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Organic Intelligence, Inc.
 import type { NextConfig } from "next";
 
-const isLocal = process.env.OPENMAN_LOCAL_MODE !== "0" && (process.env.OPENMAN_LOCAL_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL);
+const isLocal = process.env.SUPERMAN_LOCAL_MODE !== "0" && (process.env.SUPERMAN_LOCAL_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL);
 const isDev = process.env.NODE_ENV !== "production";
 
 /**

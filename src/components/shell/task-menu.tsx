@@ -32,7 +32,7 @@ export interface MenuTask {
 }
 
 /** Fired after a prompt was stashed for Home while Home is already on screen. */
-export const PROMPT_STASHED = "openman:prompt-stashed";
+export const PROMPT_STASHED = "superman:prompt-stashed";
 
 export const taskPath = (id: string) => `/app/task/${encodeURIComponent(id)}`;
 export const taskUrl = (id: string) => (typeof window === "undefined" ? taskPath(id) : `${window.location.origin}${taskPath(id)}`);

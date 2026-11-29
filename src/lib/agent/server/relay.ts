@@ -109,8 +109,8 @@ interface RelayState {
 }
 
 // On globalThis so dev-server module reloads keep the live runs.
-const g = globalThis as typeof globalThis & { __openmanRelay?: RelayState };
-const state: RelayState = (g.__openmanRelay ??= { runtimes: new Map(), opening: new Map(), counter: 0 });
+const g = globalThis as typeof globalThis & { __supermanRelay?: RelayState };
+const state: RelayState = (g.__supermanRelay ??= { runtimes: new Map(), opening: new Map(), counter: 0 });
 
 const ACTIVE: ReadonlySet<TaskStatus> = new Set<TaskStatus>(["waking", "running", "waiting"]);
 const DELTA_WINDOW_MS = 40;
@@ -601,7 +601,7 @@ export class TaskRuntime {
     if (current === next) return false;
     meta.interaction = next;
     if ((current === "agent") !== (next === "agent")) {
-      meta.sessionId = `openman-${this.id}-${next}-${Date.now().toString(36)}`;
+      meta.sessionId = `superman-${this.id}-${next}-${Date.now().toString(36)}`;
       meta.carryOver = true;
     }
     this.emit({ type: "interaction.changed", interaction: next });
@@ -1083,7 +1083,7 @@ export class TaskRuntime {
     meta.fallbackModel = FALLBACK_MODEL;
     // The refused attempt left a "request was not processed" turn behind. A task that has nothing
     // else in its session yet starts the replacement on a clean one.
-    if (!meta.turns) meta.sessionId = `openman-${this.id}-${Date.now().toString(36)}`;
+    if (!meta.turns) meta.sessionId = `superman-${this.id}-${Date.now().toString(36)}`;
     meta.runId = null;
     run.runId = null;
     run.upstreamSeq = -1;

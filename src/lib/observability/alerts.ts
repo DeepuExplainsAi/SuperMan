@@ -63,7 +63,7 @@ async function postWebhook(alert: Alert): Promise<void> {
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: `[OpenMan ops] ${alert.title}: ${alert.body}`, alert: alert.kind, title: alert.title, body: alert.body, at: new Date().toISOString() }),
+      body: JSON.stringify({ text: `[SuperMan ops] ${alert.title}: ${alert.body}`, alert: alert.kind, title: alert.title, body: alert.body, at: new Date().toISOString() }),
       signal: AbortSignal.timeout(5000),
       cache: "no-store",
     });

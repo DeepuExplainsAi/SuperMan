@@ -3,7 +3,7 @@
 /**
  * Full-stack features of a site, all on the user's own Orgo computer. Server only.
  * - Database browser: one parameterised helper (`kit/dbtool.py`) runs every read and write against the site's SQLite file.
- * - Analytics: the published runtime's page-view log (`.openman/analytics.db`), summarised by the same helper.
+ * - Analytics: the published runtime's page-view log (`.superman/analytics.db`), summarised by the same helper.
  * - Secrets: sealed in `website_secrets`, written to the site's `.env` (see `writeSiteEnv`).
  * - Scheduled jobs: kept in the site's meta, mirrored to the computer, run by the published runtime.
  * - Custom domains: Orgo's own custom-domain API for the user's plan.
@@ -115,7 +115,7 @@ export async function listSchedules(session: Session, row: WebsiteRow): Promise<
   const schedules = row.meta?.schedules ?? [];
   let runs: ScheduleRun[] = [];
   if (isSiteFolder(row.folder)) {
-    const r = isLocalMode() ? { out: (await fs.readFile(join(row.folder!, ".openman", "cron-runs.jsonl"), "utf8").catch(() => "")).split("\n").slice(-60).join("\n") } : await sh(await ctxFor(session, row), `tail -n 60 ${q(row.folder)}/.openman/cron-runs.jsonl 2>/dev/null`, 20).catch(() => ({ out: "", code: 1 }));
+    const r = isLocalMode() ? { out: (await fs.readFile(join(row.folder!, ".superman", "cron-runs.jsonl"), "utf8").catch(() => "")).split("\n").slice(-60).join("\n") } : await sh(await ctxFor(session, row), `tail -n 60 ${q(row.folder)}/.superman/cron-runs.jsonl 2>/dev/null`, 20).catch(() => ({ out: "", code: 1 }));
     runs = r.out
       .split("\n")
       .map((l) => {
@@ -158,8 +158,8 @@ export async function runScheduleNow(session: Session, row: WebsiteRow, id: stri
   if (row.status !== "published") throw new SiteError("Publish the site first: jobs run inside the published site.", 409);
   const job = (row.meta?.schedules ?? []).find((j) => j.id === id);
   if (!job || !isSiteFolder(row.folder)) throw new SiteError("Unknown job.", 404);
-  if (isLocalMode()) { const dir = join(row.folder!, ".openman", "cron-now"); await fs.mkdir(dir, { recursive: true }); await fs.writeFile(join(dir, job.id), ""); return; }
-  await sh(await ctxFor(session, row), `mkdir -p ${q(row.folder)}/.openman/cron-now && touch ${q(`${row.folder}/.openman/cron-now/${job.id}`)}`, 20);
+  if (isLocalMode()) { const dir = join(row.folder!, ".superman", "cron-now"); await fs.mkdir(dir, { recursive: true }); await fs.writeFile(join(dir, job.id), ""); return; }
+  await sh(await ctxFor(session, row), `mkdir -p ${q(row.folder)}/.superman/cron-now && touch ${q(`${row.folder}/.superman/cron-now/${job.id}`)}`, 20);
 }
 
 /* ---------------------------------------------------------------- custom domains (Orgo) */

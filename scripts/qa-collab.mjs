@@ -53,7 +53,7 @@ try {
   await setCookieIn(c, second);
   // The throwaway user has no Orgo account, so the first-run setup gate would cover every page (a real collaborator
   // has set up their own computer). Mark setup as known-ready in this browser, as the gate itself does once ready.
-  await c.send("Page.addScriptToEvaluateOnNewDocument", { source: "try { sessionStorage.setItem('openman:home-ready', '1') } catch {}" });
+  await c.send("Page.addScriptToEvaluateOnNewDocument", { source: "try { sessionStorage.setItem('superman:home-ready', '1') } catch {}" });
   await c.goto("/app", 4500);
 
   await step("collaborator: the session is the second user, not the dev user", async () => {

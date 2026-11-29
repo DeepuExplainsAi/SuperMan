@@ -13,11 +13,11 @@ interface FileStoreState {
 }
 
 // Kept on globalThis so dev-server module reloads do not fork the lock table.
-const g = globalThis as typeof globalThis & { __openmanFileStore?: FileStoreState };
-const state: FileStoreState = (g.__openmanFileStore ??= { locks: new Map(), lastSeq: new Map() });
+const g = globalThis as typeof globalThis & { __supermanFileStore?: FileStoreState };
+const state: FileStoreState = (g.__supermanFileStore ??= { locks: new Map(), lastSeq: new Map() });
 
 function dataRoot(): string {
-  return path.join(process.env.OPENMAN_DATA_DIR || path.join(process.cwd(), ".data"), "tasks");
+  return path.join(process.env.SUPERMAN_DATA_DIR || path.join(process.cwd(), ".data"), "tasks");
 }
 
 function taskDir(id: string): string {

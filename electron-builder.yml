@@ -1,5 +1,5 @@
-appId: ai.openman.desktop
-productName: OpenMan
+appId: ai.superman.desktop
+productName: SuperMan
 copyright: Copyright © 2026 Organic Intelligence, Inc.
 asar: true
 npmRebuild: false

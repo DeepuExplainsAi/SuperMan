@@ -6,7 +6,7 @@
  * - No valid session cookie: redirect to `/signin?next=<path>`, which returns there after sign-in.
  * - Session, but the email is not in `ALLOWED_EMAILS`: drop the cookie and redirect to `/waitlist`.
  * - `INVITE_GATE=1` (staging): signed in but not on the `invites` list: redirect to `/waitlist`.
- * - Development bypass `OPENMAN_DEV_BYPASS=1` (`next dev` only; a production server refuses to start with it): let everything through.
+ * - Development bypass `SUPERMAN_DEV_BYPASS=1` (`next dev` only; a production server refuses to start with it): let everything through.
  * - `/api/**`: refuse cookie-authenticated state-changing requests from another site (CSRF, `csrf.ts`).
  *
  * The decision itself lives in `src/lib/session/gate.ts`.

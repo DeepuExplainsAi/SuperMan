@@ -3,9 +3,9 @@
 > Not legal advice. This is a plain-English summary written for the project. Organic Intelligence, Inc. should have
 > counsel review it. Where it differs from the [LICENSE](LICENSE), the LICENSE governs.
 
-## OpenMan runs autonomous agents that take real actions
+## SuperMan runs autonomous agents that take real actions
 
-OpenMan gives an AI agent a cloud computer and the accounts you connect, then lets it work without asking you before
+SuperMan gives an AI agent a cloud computer and the accounts you connect, then lets it work without asking you before
 every step. Depending on how you set it up, the agent can:
 
 - run code and shell commands, install software, and change or delete files on its computer;
@@ -15,11 +15,11 @@ every step. Depending on how you set it up, the agent can:
 - spend money: Orgo credits for compute and models, and charges from any service you connect that bills per use,
   such as phone numbers, messages, speech, image or video generation.
 
-Approvals, usage caps and other safeguards in OpenMan reduce risk. They do not remove it.
+Approvals, usage caps and other safeguards in SuperMan reduce risk. They do not remove it.
 
 ## You are responsible for your use
 
-If you use OpenMan, or operate an instance of it for others, you are responsible for:
+If you use SuperMan, or operate an instance of it for others, you are responsible for:
 
 - **Configuration**: which tools, connectors, approvals, schedules and limits are switched on.
 - **Connected accounts**: what you let the agent reach, and the terms of each service you connect.
@@ -39,16 +39,16 @@ professional advice (legal, medical, financial or otherwise), and check anything
 
 ## No warranty
 
-OpenMan is provided "as is", without warranty of any kind, and the authors and copyright holders are not liable for
+SuperMan is provided "as is", without warranty of any kind, and the authors and copyright holders are not liable for
 any claim, damages or other liability arising from it, as set out in the [LICENSE](LICENSE).
 
 ## Not affiliated with third parties
 
-OpenMan works with many third-party services. It is not affiliated with, endorsed by or sponsored by any of them,
+SuperMan works with many third-party services. It is not affiliated with, endorsed by or sponsored by any of them,
 except Orgo, which is provided by Organic Intelligence, Inc. Third-party names and logos belong to their owners and
 are used only to identify integrations. Your use of each service is governed by that service's own terms.
 
 ## Hosted versions
 
-This repository is software, not a service. If someone runs OpenMan for you, their terms and privacy policy apply to
+This repository is software, not a service. If someone runs SuperMan for you, their terms and privacy policy apply to
 that service, and they, not the authors of this software, are responsible for operating it.

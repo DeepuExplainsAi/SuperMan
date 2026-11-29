@@ -7,7 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import { createServer } from 'node:http';
 import WebSocket from 'ws';
 const root = await mkdtemp(join(process.cwd(), '.data-local-test-'));
-Object.assign(process.env, { OPENMAN_LOCAL_MODE: '1', OPENMAN_APP_DATA: root, OPENMAN_WORKSPACE: join(root, 'workspace'), OPENMAN_WS_PORT: '0', NODE_ENV: 'test' });
+Object.assign(process.env, { SUPERMAN_LOCAL_MODE: '1', SUPERMAN_APP_DATA: root, SUPERMAN_WORKSPACE: join(root, 'workspace'), SUPERMAN_WS_PORT: '0', NODE_ENV: 'test' });
 const mod = (path) => import(`../src/${path}.ts`);
 let database, agent, host, modelServer, tickServer;
 try {
@@ -38,11 +38,11 @@ try {
   const { nativeScribeJob } = await mod('lib/voice/native-scribe');
   const { runPython } = await mod('lib/local/process');
   const { HELPER_PY } = await mod('lib/generators/helper-program');
-  const generatorHelper=join(root,'.openman','bin','om_gen.py');await fs.writeLocalFile(generatorHelper,HELPER_PY);
+  const generatorHelper=join(root,'.superman','bin','om_gen.py');await fs.writeLocalFile(generatorHelper,HELPER_PY);
   const generatorProbe=JSON.parse(await runPython([generatorHelper,'probe']));assert.equal(generatorProbe.python3,true);
   assert(!HELPER_PY.includes('curl -LsSf'));assert(!HELPER_PY.includes('shell=True'));
   const generatorFolder=join(root,'workspace',"generator user's output");
-  await fs.writeLocalFile(join(generatorFolder,'.openman','generator.json'),JSON.stringify({version:1,kind:'slides'}));
+  await fs.writeLocalFile(join(generatorFolder,'.superman','generator.json'),JSON.stringify({version:1,kind:'slides'}));
   await fs.writeLocalFile(join(generatorFolder,'slides','deck.json'),JSON.stringify({version:1,title:'Local deck',slides:[{file:'01.html',title:'Offline slide',notes:'Speaker notes'}]}));
   await fs.writeLocalFile(join(generatorFolder,'slides','01.html'),'<html><head><link rel="stylesheet" href="theme.css"></head><body><h1>Offline slide</h1></body></html>');
   await fs.writeLocalFile(join(generatorFolder,'slides','theme.css'),'body { color: red; }');
@@ -118,7 +118,7 @@ try {
     assert.match(await(await fetch(staticUrl)).text(),/__om\/inspector/);
     assert.equal((await fetch(staticUrl+'/public-env')).status,404);
   } finally {await supervisor.stopSiteService('static-kit');}
-  const release=join(siteFolder,'.openman','release');
+  const release=join(siteFolder,'.superman','release');
   for(const [name,content] of Object.entries(KIT_FILES)) if(name.startsWith('fullstack/')) await fs.writeLocalFile(join(release,name.slice(10)),content);
   const fullstackUrl=await supervisor.startSiteService({id:'fullstack-kit',folder:siteFolder,root:release,port:4399,persistent:true,program:process.execPath,args:[join(release,'server.mjs')]});
   try {
@@ -131,14 +131,14 @@ try {
     const tables=JSON.parse((await runPython([join(kit,'dbtool.py'),siteFolder,Buffer.from(JSON.stringify({op:'tables'})).toString('base64')])).trim());
     assert(!tables.error,JSON.stringify(tables));
     await fetch(fullstackUrl+'/');
-    assert((await readFile(join(siteFolder,'.openman','data','app.db'))).length>0);
+    assert((await readFile(join(siteFolder,'.superman','data','app.db'))).length>0);
   } finally {await supervisor.stopSiteService('fullstack-kit');}
   console.log('PASS native static inspector and published full-stack sign-in, notes, source-site SQLite and database helper');
   const {archiveSite,siteGit,commitSite}=await mod('lib/local/site-files');
   const archive=await archiveSite(siteFolder);const archivePath=join(root,archive.name);await fs.writeLocalFile(archivePath,archive.bytes);
   const archiveNames=JSON.parse(await runPython(['-c',"import json,sys,tarfile;print(json.dumps(tarfile.open(sys.argv[1]).getnames()))",archivePath]));
-  assert(archiveNames.some(name=>name.endsWith('index.html')));assert(!archiveNames.some(name=>name.includes('.env')||name.includes('.openman')||name.includes('public-env')));
-  await fs.writeLocalFile(join(siteFolder,'.gitignore'),'.env\n.openman/\n');
+  assert(archiveNames.some(name=>name.endsWith('index.html')));assert(!archiveNames.some(name=>name.includes('.env')||name.includes('.superman')||name.includes('public-env')));
+  await fs.writeLocalFile(join(siteFolder,'.gitignore'),'.env\n.superman/\n');
   await siteGit(siteFolder,['init','-q']);await siteGit(siteFolder,['config','user.name','Local test']);await siteGit(siteFolder,['config','user.email','local@example.com']);
   assert.match(await commitSite(siteFolder,'Native checkpoint'),/^[a-f0-9]{40}$/);
   console.log('PASS native website checkpoints and source archives exclude secrets, private data and symlinks');
@@ -218,7 +218,7 @@ try {
     ws.on('error', reject);
   });
   console.log('PASS authenticated local terminal session');
-  process.env.OPENMAN_AGENT_PORT=String(agent.address().port);
+  process.env.SUPERMAN_AGENT_PORT=String(agent.address().port);
   const {createAutomation}=await mod('lib/automations/service');
   const {localSession}=await mod('lib/session/local');
   const {automationInputSchema}=await mod('lib/automations/types');

@@ -1,8 +1,8 @@
 > Historical upstream deployment guide. These instructions apply only when local mode is explicitly disabled. For the desktop default, use [the current README](../README.md).
 
-# OpenMan
+# SuperMan
 
-OpenMan is an open-source autonomous AI agent workspace that runs on your own [Orgo](https://www.orgo.ai) cloud
+SuperMan is an open-source autonomous AI agent workspace that runs on your own [Orgo](https://www.orgo.ai) cloud
 computer. Give it a job and it plans, browses, runs code and works with files on that computer until the job is done,
 while you watch the live screen or take over. Around the agent it gives you tasks with a live computer view, projects
 with shared instructions and files, skills, connectors to the apps you use, automations on a schedule or trigger,
@@ -10,22 +10,22 @@ websites built and hosted on your computer, generators for slides, documents, ch
 email address and phone number for the agent, and a public API.
 
 <!-- Screenshot: add docs/images/screenshot.png and uncomment the line below. -->
-<!-- ![OpenMan](docs/images/screenshot.png) -->
+<!-- ![SuperMan](docs/images/screenshot.png) -->
 
-> **Status: early.** OpenMan works end to end for its core features, but it is young software. Read
+> **Status: early.** SuperMan works end to end for its core features, but it is young software. Read
 > [Project status](#project-status) and the [disclaimer](DISCLAIMER.md) before relying on it.
 
 ## How it works
 
 - **Your Orgo account is the account.** People sign in with Orgo. Everything runs on the signed-in user's own Orgo
-  account: their computers, their credits, their plan. OpenMan has no billing of its own.
-- **Hermes Agent on your Orgo computer.** On first sign-in OpenMan prepares a home computer in your Orgo workspace
+  account: their computers, their credits, their plan. SuperMan has no billing of its own.
+- **Hermes Agent on your Orgo computer.** On first sign-in SuperMan prepares a home computer in your Orgo workspace
   from Orgo's Hermes Agent template (or uses one you pick) and turns on the agent's API. Tasks run there, and the
   computer's screen streams into the app.
 - **Claude through Orgo.** The agent uses Anthropic's Claude models through Orgo's model proxy, paid from your Orgo
   credits. No model API key is needed.
 - **Supabase for app data.** Tasks, projects, settings and the rest live in a Supabase Postgres database that only the
-  OpenMan server can read or write.
+  SuperMan server can read or write.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -40,8 +40,8 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/nickvasilescu/openman.git
-cd openman
+git clone https://github.com/DeepuExplainsAi/SuperMan.git
+cd superman
 npm install
 ```
 
@@ -88,33 +88,33 @@ The worker calls the app at `APP_URL` (already `http://localhost:3000` in `.env.
 Open the app and sign in with your Orgo account (see [Sign in with Orgo](#sign-in-with-orgo)). On first sign-in you
 choose the agent's computer; setting it up takes a few minutes.
 
-For UI work without signing in, set `OPENMAN_DEV_BYPASS=1` in `.env.local` (`npm run dev` only). You are then a local
+For UI work without signing in, set `SUPERMAN_DEV_BYPASS=1` in `.env.local` (`npm run dev` only). You are then a local
 development user built from `ORGO_API_KEY`, for requests from this machine only. A production server (`next start`)
 with it set refuses to start. With no agent configured, a built-in mock agent plays scripted runs; to use a real agent
 computer, fill in the development values in `.env.example`.
 
 ## Sign in with Orgo
 
-OpenMan has no accounts of its own: everyone signs in with Orgo, and runs on their own Orgo plan, credits and
+SuperMan has no accounts of its own: everyone signs in with Orgo, and runs on their own Orgo plan, credits and
 computers.
 
-1. **Continue with Orgo** (on the landing page, the sign-in dialog and `/signin`). OpenMan shows a short code and opens
-   orgo.ai in a new tab. Sign in there (or create an Orgo account), check the code matches and approve. OpenMan notices
+1. **Continue with Orgo** (on the landing page, the sign-in dialog and `/signin`). SuperMan shows a short code and opens
+   orgo.ai in a new tab. Sign in there (or create an Orgo account), check the code matches and approve. SuperMan notices
    the approval by itself and takes you back to the page you came from. If the code expires (30 minutes), the request
    is cancelled on Orgo, or too many sign-ins are under way, the screen says so and offers to try again.
-2. **Use an API key instead.** Paste an Orgo API key. OpenMan checks it with Orgo, stores it encrypted and signs you
+2. **Use an API key instead.** Paste an Orgo API key. SuperMan checks it with Orgo, stores it encrypted and signs you
    in. Create a key at [orgo.ai/api-keys](https://www.orgo.ai/api-keys) or with the Orgo CLI:
 
    ```bash
    orgo login
-   orgo keys create --name OpenMan        # account-wide key (recommended)
+   orgo keys create --name SuperMan        # account-wide key (recommended)
    ```
 
    A key made with `--workspace <id>` also works if you are the only person in that workspace, but Orgo will not show
-   it your credit balance or billing, and OpenMan cannot switch workspaces with it. The sign-in screen says so when it
+   it your credit balance or billing, and SuperMan cannot switch workspaces with it. The sign-in screen says so when it
    detects one. A workspace key for a shared workspace is refused.
 
-After sign-in, Settings, Account shows your Orgo name, email, plan and credit balance. OpenMan works in one Orgo
+After sign-in, Settings, Account shows your Orgo name, email, plan and credit balance. SuperMan works in one Orgo
 workspace (your own by default): pick it on the first-run screen or change it later in Settings, Account. The first-run
 screen offers a suitable Linux computer already in that workspace (one with Orgo's Hermes agent, or plain Linux that
 Orgo installs Hermes on) or a new one from Orgo's Hermes template, with Orgo's price for it on your plan. Orgo bills a
@@ -122,10 +122,10 @@ new computer to a plan or, on the Free plan, by the hour from credit, so an acco
 billing page first.
 
 Settings, Sign-in & security has **Sign out**, **Sign out everywhere** and **Disconnect Orgo**. Disconnecting deletes
-the key OpenMan stores and signs out every browser. A key OpenMan created through the approval page is revoked on Orgo
+the key SuperMan stores and signs out every browser. A key SuperMan created through the approval page is revoked on Orgo
 too; a key you pasted stays valid on Orgo until you delete it at orgo.ai/api-keys or with `orgo keys delete <id>`.
 
-**Local sign-in (self-hosting on your own machine).** Set `OPENMAN_LOCAL_SIGNIN=1` and `ORGO_API_KEY` in `.env.local`
+**Local sign-in (self-hosting on your own machine).** Set `SUPERMAN_LOCAL_SIGNIN=1` and `ORGO_API_KEY` in `.env.local`
 and the sign-in screen also offers "Sign in with this computer's Orgo key". It is offered only when the server listens
 on `127.0.0.1` (`npm run dev`, or `npm start -- -H 127.0.0.1`), `APP_PUBLIC_URL` is unset or a loopback address, and
 the request comes from this machine. A production server whose `APP_PUBLIC_URL` is public refuses to start with it set.
@@ -182,7 +182,7 @@ privately as described in [SECURITY.md](SECURITY.md), not in public issues.
 
 ## Project status
 
-OpenMan is early software (version 0.1). What has been exercised for real, against real Orgo computers, a real
+SuperMan is early software (version 0.1). What has been exercised for real, against real Orgo computers, a real
 database and real vendors:
 
 - Tasks: live desktop, Agent, Chat and Plan modes, follow-ups, branches and side chats, approvals and questions,
@@ -219,7 +219,7 @@ The code is released under the [MIT License](LICENSE), copyright (c) 2026 Organi
 [NOTICE](NOTICE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for third-party software, skills, fonts and
 logos.
 
-"OpenMan" and "Orgo" and their logos are trademarks of Organic Intelligence, Inc. and are not covered by the MIT
+"SuperMan" and "Orgo" and their logos are trademarks of Organic Intelligence, Inc. and are not covered by the MIT
 License. You may fork and modify the code freely, but a fork that is distributed or offered as a service must use a
 different name and logo; the brand lives in `src/config/brand.ts` and `public/brand/`. See
 [TRADEMARKS.md](TRADEMARKS.md). Third-party names and logos shown in the app identify integrations only and imply no
@@ -227,5 +227,5 @@ endorsement or affiliation.
 
 ## Disclaimer
 
-OpenMan runs autonomous agents that take real actions with real accounts and real money. You are responsible for how
+SuperMan runs autonomous agents that take real actions with real accounts and real money. You are responsible for how
 you configure and use it. It is provided as is, without warranty. Read the full [DISCLAIMER.md](DISCLAIMER.md).

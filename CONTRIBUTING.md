@@ -1,4 +1,4 @@
-# Contributing to OpenMan
+# Contributing to SuperMan
 
 Thanks for helping. Bug reports, fixes, docs and features are all welcome.
 
@@ -11,7 +11,7 @@ Thanks for helping. Bug reports, fixes, docs and features are all welcome.
 ## Set up
 
 Follow "Quick start" in the [README](README.md): Node.js 22, a Supabase project with the migrations applied,
-`node scripts/setup.mjs`, then `npm run dev`. For most UI work you can run with `OPENMAN_DEV_BYPASS=1` and your
+`node scripts/setup.mjs`, then `npm run dev`. For most UI work you can run with `SUPERMAN_DEV_BYPASS=1` and your
 own Orgo API key, which signs you in as a local development user (loopback only, never in production).
 
 [AGENTS.md](AGENTS.md) describes the layout of the code and the conventions. It applies to people and to AI coding
@@ -55,8 +55,8 @@ Run the ones that cover the area you changed and say which in the pull request.
 
 ## Licence of contributions
 
-OpenMan is released under the [MIT License](LICENSE). By submitting a contribution you confirm that you wrote it or
+SuperMan is released under the [MIT License](LICENSE). By submitting a contribution you confirm that you wrote it or
 otherwise have the right to submit it, and you agree that it is licensed under the MIT License as part of the project
 (inbound = outbound). Do not submit code copied from projects under incompatible licences.
 
-The OpenMan and Orgo names and logos are not covered by the MIT License; see [TRADEMARKS.md](TRADEMARKS.md).
+The SuperMan and Orgo names and logos are not covered by the MIT License; see [TRADEMARKS.md](TRADEMARKS.md).

@@ -26,7 +26,7 @@ export function canUseWorkspace(w: OrgoWorkspace, userId: string): boolean {
 }
 
 /**
- * The workspace OpenMan works in: the one already chosen if this key still sees it, else the person's own oldest
+ * The workspace SuperMan works in: the one already chosen if this key still sees it, else the person's own oldest
  * workspace (their personal one). A workspace key always works in its own workspace.
  */
 export function pickWorkspace(identity: Pick<KeyIdentity, "scope" | "userId" | "workspaces" | "workspaceId">, current: string | null | undefined): string | null {
@@ -43,7 +43,7 @@ export async function signInWithKey(apiKey: string, opts: { via: SignInVia; keyI
   if (opts.expectUserId && identity.userId !== opts.expectUserId) throw new OrgoError("Orgo returned a different account than the one approved. Try again.", 409, "identity_mismatch");
 
   if (!isEmailAllowed(identity.email) || (inviteGateOn() && !(await admitOnSignIn(identity.userId, identity.email)))) {
-    // Not invited. A key OpenMan minted through the approval page is handed straight back, so no unused full-access
+    // Not invited. A key SuperMan minted through the approval page is handed straight back, so no unused full-access
     // key is left on the account. A key the person brought is theirs and is never deleted.
     const keyId = opts.keyId ?? identity.keyId;
     if (opts.via === "device" && keyId) await new OrgoClient({ apiKey }).deleteKey(keyId).catch(() => undefined);
@@ -52,7 +52,7 @@ export async function signInWithKey(apiKey: string, opts: { via: SignInVia; keyI
 
   const existing = await getAccount(identity.userId).catch(() => null);
   const workspaceId = pickWorkspace(identity, existing?.workspaceId);
-  // A name the person set in OpenMan is kept; otherwise Orgo's.
+  // A name the person set in SuperMan is kept; otherwise Orgo's.
   const name = existing?.name?.trim() || identity.name;
   await upsertAccount({ userId: identity.userId, email: identity.email, name, orgoKeyEnc: seal(apiKey.trim()), workspaceId });
   if (existing?.workspaceId && existing.workspaceId !== workspaceId && existing.homeComputerId) {
@@ -75,7 +75,7 @@ export async function signInWithKey(apiKey: string, opts: { via: SignInVia; keyI
   return { kind: "session", session, cookie: encodeSession(session), identity };
 }
 
-/** The approval flow's end: Orgo handed over a key it minted for OpenMan, for the user it names. */
+/** The approval flow's end: Orgo handed over a key it minted for SuperMan, for the user it names. */
 export function completeOrgoSignIn(apiKey: string, keyId: string, user: { id: string; email: string }): Promise<SignInResult> {
   return signInWithKey(apiKey, { via: "device", keyId: keyId || undefined, expectUserId: user.id });
 }

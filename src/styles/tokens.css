@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 /* Copyright (c) 2026 Organic Intelligence, Inc. */
 /*
- * OpenMan design tokens.
+ * SuperMan design tokens.
  *
  * Every colour the interface uses lives here, as an `--om-*` custom property. Light values sit on `:root`,
  * dark values on `.dark` (the logged-in app renders dark by default). Use them through Tailwind arbitrary

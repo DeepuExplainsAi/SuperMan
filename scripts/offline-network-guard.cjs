@@ -5,7 +5,7 @@ const blocked = (value) => {
   let host = '';
   try { host = typeof value === 'string' || value instanceof URL ? new URL(value).hostname : value?.hostname || value?.host || ''; } catch { return; }
   if (/(^|\.)orgo\.(?:ai|dev)$|(^|\.)supabase\.co$/i.test(host)) {
-    if (process.env.OPENMAN_NETWORK_AUDIT) fs.appendFileSync(process.env.OPENMAN_NETWORK_AUDIT, host + '\n');
+    if (process.env.SUPERMAN_NETWORK_AUDIT) fs.appendFileSync(process.env.SUPERMAN_NETWORK_AUDIT, host + '\n');
     throw new Error('Removed cloud backend requested: ' + host);
   }
 };

@@ -28,7 +28,7 @@ export interface AvailabilityResponse {
   checkedAt: string;
 }
 
-/** Written by the server into `<folder>/.openman/generator.json` when the task starts. */
+/** Written by the server into `<folder>/.superman/generator.json` when the task starts. */
 export interface GeneratorMarker {
   version: 1;
   kind: GeneratorKind;

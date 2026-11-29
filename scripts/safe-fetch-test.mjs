@@ -77,15 +77,15 @@ try {
   ok(r3.status === 302, "maxRedirects 0 returns the redirect");
   process.env.NODE_ENV = "production";
   ok(await refuses(() => sf.safeFetch(`${base}/`, { allowPrivate: true })), "allowPrivate is ignored in production");
-  const previousMode = process.env.OPENMAN_LOCAL_MODE;
-  process.env.OPENMAN_LOCAL_MODE = "1";
+  const previousMode = process.env.SUPERMAN_LOCAL_MODE;
+  process.env.SUPERMAN_LOCAL_MODE = "1";
   ok((await sf.safeFetch(`${base}/echo`, { allowLocalLoopback: true })).ok, "explicit desktop loopback works in production");
   ok(await refuses(() => sf.checkUrl('http://169.254.169.254/', { allowLocalLoopback: true })), "desktop loopback opt-in still refuses metadata");
   ok(await refuses(() => sf.checkUrl('http://localhost/', { allowLocalLoopback: true, resolver: async () => [{address:'10.0.0.1',family:4}] })), "desktop localhost resolution is constrained to loopback");
   ok(await refuses(() => sf.safeFetch(`${base}/redirect-metadata`, { allowLocalLoopback: true })), "desktop loopback redirects cannot reach metadata");
-  process.env.OPENMAN_LOCAL_MODE = "0";
+  process.env.SUPERMAN_LOCAL_MODE = "0";
   ok(await refuses(() => sf.safeFetch(`${base}/`, { allowLocalLoopback: true })), "desktop loopback opt-in is ignored in remote mode");
-  if (previousMode === undefined) delete process.env.OPENMAN_LOCAL_MODE; else process.env.OPENMAN_LOCAL_MODE = previousMode;
+  if (previousMode === undefined) delete process.env.SUPERMAN_LOCAL_MODE; else process.env.SUPERMAN_LOCAL_MODE = previousMode;
   process.env.NODE_ENV = "development";
 } finally {
   server.close();

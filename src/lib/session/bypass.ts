@@ -3,11 +3,11 @@
 /**
  * The two ways in that skip Orgo's approval page, as pure decisions over an env object (testable, no Next imports).
  *
- * 1. Development bypass, `OPENMAN_DEV_BYPASS=1` (was `NEXT_PUBLIC_AUTH_DISABLED=1`, now refused): `/app` opens
+ * 1. Development bypass, `SUPERMAN_DEV_BYPASS=1` (was `NEXT_PUBLIC_AUTH_DISABLED=1`, now refused): `/app` opens
  *    without signing in, as a dev user built from `ORGO_API_KEY`. `next dev` only. A production server with it set
  *    (or with the old name set) refuses to start: `src/instrumentation.ts` calls `enforceSafeStartup` (`startup.ts`), which
  *    prints the reason and exits.
- * 2. Local sign-in, `OPENMAN_LOCAL_SIGNIN=1` plus `ORGO_API_KEY`: for someone running OpenMan on their own machine.
+ * 2. Local sign-in, `SUPERMAN_LOCAL_SIGNIN=1` plus `ORGO_API_KEY`: for someone running SuperMan on their own machine.
  *    The sign-in screen offers "Sign in with this computer's Orgo key", which signs in exactly like a pasted API key
  *    (the key is checked with Orgo, the session is a real one). Offered only when all of these hold:
  *      - the server listens on a loopback address (`next dev|start -H 127.0.0.1`; Next records it in
@@ -47,7 +47,7 @@ const isProduction = (env: Env) => env.NODE_ENV === "production";
  * no Orgo sign-in, no cloud billing and no remote database: the laptop's owner is signed in automatically.
  */
 export function localModeEnabled(env: Env): boolean {
-  const v = (env.OPENMAN_LOCAL_MODE ?? "").trim().toLowerCase();
+  const v = (env.SUPERMAN_LOCAL_MODE ?? "").trim().toLowerCase();
   if (v === "0" || v === "false" || v === "no") return false;
   if (v === "1" || v === "true" || v === "yes") return true;
   // Default on unless a remote Supabase project is explicitly configured.
@@ -57,12 +57,12 @@ export function localModeEnabled(env: Env): boolean {
 
 /** The development bypass was asked for, under its current or its old name. */
 export function devBypassRequested(env: Env): boolean {
-  return flag(env.OPENMAN_DEV_BYPASS) || flag(env.NEXT_PUBLIC_AUTH_DISABLED);
+  return flag(env.SUPERMAN_DEV_BYPASS) || flag(env.NEXT_PUBLIC_AUTH_DISABLED);
 }
 
-/** The development bypass is on: `OPENMAN_DEV_BYPASS=1` and not a production server. The old name no longer turns it on. */
+/** The development bypass is on: `SUPERMAN_DEV_BYPASS=1` and not a production server. The old name no longer turns it on. */
 export function devBypassEnabled(env: Env): boolean {
-  return flag(env.OPENMAN_DEV_BYPASS) && !isProduction(env);
+  return flag(env.SUPERMAN_DEV_BYPASS) && !isProduction(env);
 }
 
 /** The address the server listens on, as Next recorded it at start (`http://127.0.0.1:3002`), or null. */
@@ -90,7 +90,7 @@ export type LocalSignInState = { enabled: true } | { enabled: false; reason: "of
 
 /** Whether this server may offer local sign-in at all (the request itself is checked separately). */
 export function localSignInState(env: Env): LocalSignInState {
-  if (!flag(env.OPENMAN_LOCAL_SIGNIN)) return { enabled: false, reason: "off" };
+  if (!flag(env.SUPERMAN_LOCAL_SIGNIN)) return { enabled: false, reason: "off" };
   if (!env.ORGO_API_KEY?.trim()) return { enabled: false, reason: "no_key" };
   if (!publicUrlIsLoopback(env)) return { enabled: false, reason: "public_url" };
   const bound = boundHost(env);
@@ -115,19 +115,19 @@ export function startupProblems(env: Env): { errors: string[]; warnings: string[
   const errors: string[] = [];
   const warnings: string[] = [];
   if (isProduction(env)) {
-    if (flag(env.OPENMAN_DEV_BYPASS))
-      errors.push("OPENMAN_DEV_BYPASS is set. It opens the app without signing in and is for `next dev` only. Remove it from this server's environment.");
+    if (flag(env.SUPERMAN_DEV_BYPASS))
+      errors.push("SUPERMAN_DEV_BYPASS is set. It opens the app without signing in and is for `next dev` only. Remove it from this server's environment.");
     if (flag(env.NEXT_PUBLIC_AUTH_DISABLED))
       errors.push("NEXT_PUBLIC_AUTH_DISABLED is set. This old sign-in bypass is no longer supported. Remove it from the environment (and rebuild if it was set at build time).");
-    if (flag(env.OPENMAN_LOCAL_SIGNIN) && !publicUrlIsLoopback(env))
-      errors.push("OPENMAN_LOCAL_SIGNIN is set but APP_PUBLIC_URL is a public address. Local sign-in is only for a server on your own machine; remove it.");
+    if (flag(env.SUPERMAN_LOCAL_SIGNIN) && !publicUrlIsLoopback(env))
+      errors.push("SUPERMAN_LOCAL_SIGNIN is set but APP_PUBLIC_URL is a public address. Local sign-in is only for a server on your own machine; remove it.");
   } else if (flag(env.NEXT_PUBLIC_AUTH_DISABLED)) {
-    warnings.push("NEXT_PUBLIC_AUTH_DISABLED is no longer read. Rename it to OPENMAN_DEV_BYPASS=1 in .env.local to keep the development bypass.");
+    warnings.push("NEXT_PUBLIC_AUTH_DISABLED is no longer read. Rename it to SUPERMAN_DEV_BYPASS=1 in .env.local to keep the development bypass.");
   }
-  if (flag(env.OPENMAN_LOCAL_SIGNIN) && !env.ORGO_API_KEY?.trim()) warnings.push("OPENMAN_LOCAL_SIGNIN is set but ORGO_API_KEY is empty, so local sign-in is off.");
-  if (flag(env.OPENMAN_LOCAL_SIGNIN) && publicUrlIsLoopback(env) && env.ORGO_API_KEY?.trim()) {
+  if (flag(env.SUPERMAN_LOCAL_SIGNIN) && !env.ORGO_API_KEY?.trim()) warnings.push("SUPERMAN_LOCAL_SIGNIN is set but ORGO_API_KEY is empty, so local sign-in is off.");
+  if (flag(env.SUPERMAN_LOCAL_SIGNIN) && publicUrlIsLoopback(env) && env.ORGO_API_KEY?.trim()) {
     const bound = boundHost(env);
-    if (bound && !LOOPBACK_IPS.has(bound)) warnings.push("OPENMAN_LOCAL_SIGNIN is set but the server does not listen on 127.0.0.1, so local sign-in is off. Start it with -H 127.0.0.1.");
+    if (bound && !LOOPBACK_IPS.has(bound)) warnings.push("SUPERMAN_LOCAL_SIGNIN is set but the server does not listen on 127.0.0.1, so local sign-in is off. Start it with -H 127.0.0.1.");
   }
   return { errors, warnings };
 }
@@ -135,5 +135,5 @@ export function startupProblems(env: Env): { errors: string[]; warnings: string[
 /** Throws (stopping the server) when the environment enables a bypass a production server must never have. */
 export function assertSafeStartup(env: Env): void {
   const { errors } = startupProblems(env);
-  if (errors.length) throw new Error(`OpenMan will not start with an unsafe sign-in setting:\n- ${errors.join("\n- ")}`);
+  if (errors.length) throw new Error(`SuperMan will not start with an unsafe sign-in setting:\n- ${errors.join("\n- ")}`);
 }

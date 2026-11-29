@@ -1,10 +1,10 @@
-# OpenMan site database helper. Usage: python3 dbtool.py <site folder> <base64 JSON request>
+# SuperMan site database helper. Usage: python3 dbtool.py <site folder> <base64 JSON request>
 # Every value is bound as a parameter; table and column names are accepted only when they exist in the database's own
 # schema, and are then quoted. Prints one JSON object.
 import base64, json, os, re, sqlite3, sys, time
 from datetime import datetime, timedelta, timezone
 
-SITES = os.path.realpath(os.path.join(os.environ.get("OPENMAN_HOME") or os.path.expanduser("~"), "sites"))
+SITES = os.path.realpath(os.path.join(os.environ.get("SUPERMAN_HOME") or os.path.expanduser("~"), "sites"))
 MASK = re.compile(r"password|passwd|secret|token|hash|api_?key", re.I)
 
 
@@ -56,7 +56,7 @@ def mask_row(cols, row):
 
 
 def analytics(folder, days):
-    path = os.path.join(folder, ".openman", "analytics.db")
+    path = os.path.join(folder, ".superman", "analytics.db")
     today = datetime.now(timezone.utc).date()
     span = [(today - timedelta(days=i)).isoformat() for i in range(days - 1, -1, -1)]
     if not os.path.exists(path):
@@ -81,7 +81,7 @@ def main():
     op = req.get("op")
     if op == "analytics":
         analytics(folder, max(1, min(int(req.get("days") or 30), 90)))
-    path = os.path.join(folder, ".openman", "data", "app.db")
+    path = os.path.join(folder, ".superman", "data", "app.db")
     if not os.path.exists(path):
         out({"error": "This site has no database.", "code": "no_db"}, 0 if op == "tables" else 2)
     con = sqlite3.connect(path, timeout=5)

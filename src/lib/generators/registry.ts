@@ -9,7 +9,7 @@ import type { GeneratorKind, GeneratorVariant } from "./types";
 
 /** Well-known output paths, relative to the task folder. The server parses these and nothing else. */
 export const OUTPUT = {
-  marker: ".openman/generator.json",
+  marker: ".superman/generator.json",
   inputs: "inputs",
   slides: { dir: "slides", manifest: "slides/deck.json", theme: "slides/theme.css", exports: "slides/exports" },
   data: { dir: "analysis", manifest: "analysis/analysis.json" },

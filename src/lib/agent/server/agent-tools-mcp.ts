@@ -6,7 +6,7 @@
  * terminal, browser, code or desktop).
  *
  * How a call reaches the app without any credential on the computer: the server writes the call to
- * `~/.openman/calls/<task>.<id>.req` and waits for `<id>.res`. The relay, which already follows the run's events,
+ * `~/.superman/calls/<task>.<id>.req` and waits for `<id>.res`. The relay, which already follows the run's events,
  * sees the tool start, reads the call through the owner's Orgo key, answers it from the app's data scoped to that
  * owner and that task, and writes the result back (see `bridge.ts`). The same tools are also served over HTTP to the
  * signed-in user at `/api/agent-tools/mcp`.
@@ -18,10 +18,10 @@ export const CHAT_PROFILE = "om-chat";
 export const CHAT_TOOLSETS = ["web", "vision", "file", "clarify", "skills", "todo", "mcp-omtools"];
 
 export const AGENT_TOOLS_SOURCE = String.raw`#!/usr/bin/env python3
-# OpenMan task tools (MCP over stdio). Version ${AGENT_TOOLS_VERSION}.
+# SuperMan task tools (MCP over stdio). Version ${AGENT_TOOLS_VERSION}.
 import json, os, re, sys, time, uuid, pwd
 
-CALLS = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".openman", "calls")
+CALLS = os.path.join(pwd.getpwuid(os.getuid()).pw_dir, ".superman", "calls")
 HANDLE = re.compile(r"^[A-Za-z0-9]{8,64}$")
 T = {"type": "string", "description": "This task's handle, exactly as given in your instructions."}
 
@@ -148,9 +148,9 @@ export function agentToolsSetupScript(): string {
 command -v hermes >/dev/null || { echo "OM_TOOLS missing=hermes"; exit 0; }
 umask 077
 fresh=0
-mkdir -p "$HOME/.openman/calls"
-chmod 700 "$HOME/.openman" "$HOME/.openman/calls"
-S="$HOME/.openman/omtools.py"
+mkdir -p "$HOME/.superman/calls"
+chmod 700 "$HOME/.superman" "$HOME/.superman/calls"
+S="$HOME/.superman/omtools.py"
 echo '${source}' | base64 -d > "$S.new"
 if cmp -s "$S.new" "$S"; then rm -f "$S.new"; else mv "$S.new" "$S"; fresh=1; fi
 reg() {
@@ -175,7 +175,7 @@ PY
 [ "$(reg "$HOME/.hermes/config.yaml" -)" = "changed" ] && { fresh=1; echo OM_DEFAULT_CHANGED; }
 P="$HOME/.hermes/profiles/${CHAT_PROFILE}"
 if [ ! -d "$P" ]; then
-  hermes profile create ${CHAT_PROFILE} --clone --no-alias --description "OpenMan: chat and plan modes (web, files, questions; no computer)" >/dev/null 2>&1
+  hermes profile create ${CHAT_PROFILE} --clone --no-alias --description "SuperMan: chat and plan modes (web, files, questions; no computer)" >/dev/null 2>&1
   fresh=1
 fi
 [ -d "$P" ] || { echo "OM_TOOLS profile=missing"; exit 0; }

@@ -6,7 +6,7 @@
  * in our table and in AgentMail's inbox-level receive allow list.
  *
  * AgentMail has no aliases or catch-all, so every address is its own inbox. Every inbox of this app lives in one
- * pod (`AGENTMAIL_POD_ID`, else the pod with client_id `openman`), and the app's webhook is scoped to that pod, so
+ * pod (`AGENTMAIL_POD_ID`, else the pod with client_id `superman`), and the app's webhook is scoped to that pod, so
  * nothing here reaches or receives events from other inboxes on the same AgentMail organization. Inboxes carry the
  * owner in `client_id` and `metadata.user_id`; ownership is resolved from our own table by inbox id.
  */
@@ -92,7 +92,7 @@ async function podFor(): Promise<string> {
   const test = !!vendorConfig("agentmail").test; // a test's fake pod is never cached for real use
   if (!test && g.__omMailPod) return g.__omMailPod;
   try {
-    const pod = await createPod({ name: "openman", client_id: "openman" });
+    const pod = await createPod({ name: "superman", client_id: "superman" });
     if (!test) g.__omMailPod = pod.pod_id;
     return pod.pod_id;
   } catch (err) {

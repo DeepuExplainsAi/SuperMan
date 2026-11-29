@@ -12,7 +12,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { applyTheme, type ThemeChoice } from "@/components/modals/theme";
 
-export const PREF_PREFIX = "openman:pref:";
+export const PREF_PREFIX = "superman:pref:";
 
 /** Preferences that belong to the user, not to the device. */
 export const SYNCED_PREFIXES = ["general.", "chat.", "notify.", "shortcuts."] as const;
