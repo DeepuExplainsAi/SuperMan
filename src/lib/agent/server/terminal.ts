@@ -3,7 +3,7 @@
 /**
  * A web terminal for a cloud computer, proxied by this server so the browser never holds a credential.
  *
- * Orgo's terminal socket (`wss://www.orgo.ai/desktops/{id}/ws/terminal`) only accepts the computer's Desktop
+ * Orgo's terminal socket (a remote desktop socket) only accepts the computer's Desktop
  * API token, which is root on that computer and never expires. So:
  *  1. `POST /api/computers/{id}/terminal` checks the user and mints a ticket: random, single use, bound to
  *     that user and computer, valid 30 seconds.

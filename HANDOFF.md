@@ -11,8 +11,9 @@ Rules: no `export const dynamic|revalidate|fetchCache|runtime` (use `await conne
 - D. Live model lists: `providers/models-live.ts`, `/api/local/models` POST; `scripts/models-live-test.mjs` passes locally (mock servers)
 
 ## Current part
-E. Remove Orgo/billing/marketing code - **WIP**. Deleted: marketing pages/components, /api/billing, /api/me/orgo, /api/auth/orgo, /api/tasks/model-key, upgrade/team modals, Account/SignInSecurity/UsageBilling tabs, lib/billing. Typecheck + eslint --max-warnings 0 are clean locally (`npx tsc --noEmit -p .`; node_modules installed with `--ignore-scripts`, swap at /tmp/swapf, npm cache /tmp/npmc).
-Still to do in E: lib/orgo (plans.ts used by cloud.ts, costs.ts, setup-gate, computers modals, docs), orgo.ai strings, `getModelKey` in `src/lib/agent/client.ts` + mode-picker, `/download` page real installers, tests referencing Orgo, offline guard for orgo.ai/supabase.co.
+E. Remove Orgo/billing/marketing code - **WIP** (typecheck + lint clean at this commit).
+Done in E: marketing/pricing/team/signin pages, billing/orgo/admin/me-provision routes, upgrade modals, account tabs, session sign-in modules, `/app/admin`, `orgo.ai` hosts removed from CSP/badge/fallback URLs, `lib/orgo/user-client.ts` is now offline (throws 410 `cloud_removed`), `/api/me` is a static local user.
+Still to do in E: `lib/orgo/*` consumers (session/index.ts, provision, agent/server/{cloud,remote,terminal,workspace}), plans.ts users (setup-gate, costs, computers modals), `getModelKey` in `src/lib/agent/client.ts` + mode-picker, `/download` page real installer links, orgo scripts/tests (`scripts/{signin,auth-hardening,qa-*,...}`), offline-network-guard zero-request proof, isolate `/root` legacy code.
 
 ## Remaining parts
 F. Cross-OS CI verify matrix + docs/INSTALLER_VERIFICATION.md
@@ -24,7 +25,7 @@ I. Final DoD greps + honest tested-vs-configured report; merge PR after all CI g
 (none yet)
 
 ## Known issues
-- Local VM: 482MB RAM, 2GB disk: builds only in CI. First CI run on PR failed/cancelled on mac ad-hoc signing hardenedRuntime entitlements message (check `gh run view` logs).
+- Local VM: 482MB RAM, 2GB disk: builds only in CI. CI: first run's installers were cancelled; mac log showed a hardenedRuntime/entitlements message. Not diagnosed; check latest `gh run list --branch superman-finish`.
 
 ## Next step
-`cd ~/SuperMan && npx tsc --noEmit -p .` and fix the dangling imports from Part E deletions; then continue the E list; commit+push each step.
+`gh pr checks 12` for CI status, then continue the E list (start with `getModelKey`/mode-picker and the `/download` page). Commits so far: e437b09 (A,B), e1262a7 (C,D), 67c0144/ce1286d/5e682ce (E WIP).

@@ -24,7 +24,6 @@ import { loadModelConfig } from "@/lib/local/agent-server";
 import { startSiteService, stopSiteService } from "@/lib/local/site-supervisor";
 import { runProgram } from "@/lib/local/process";
 import { consumeUsage, UsageLimitError } from "@/lib/usage";
-import { brand } from "@/config/brand";
 import type { CreateTaskInput } from "@/lib/agent/types";
 import { createRuntime } from "@/lib/agent/server/relay";
 import { deriveTitle, newTaskId } from "@/lib/agent/server/tasks";
@@ -711,12 +710,6 @@ export async function downloadArchive(session: Session, row: WebsiteRow): Promis
 
 /* ---------------------------------------------------------------- publish */
 
-function badgeScript(): string {
-  // Inserted before </body> of every top-level HTML page of the release when the badge is on.
-  const html = `<a href="https://www.orgo.ai" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#111;color:#fff;font:500 12px/16px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)" data-om-badge>Built with ${brand.name}</a>`;
-  return `import glob,io\nb=${JSON.stringify(html)}\nfor f in glob.glob('*.html'):\n  s=io.open(f,encoding='utf-8',errors='ignore').read()\n  if 'data-om-badge' in s: continue\n  s=s.replace('</body>',b+'</body>',1) if '</body>' in s else s+b\n  io.open(f,'w',encoding='utf-8').write(s)\n`;
-}
-
 /** True for `/root/sites/<slug>` exactly (no traversal, no nesting). */
 export function isSiteFolder(folder: string | null | undefined): folder is string {
   return typeof folder === "string" && dirname(resolve(folder)) === resolve(SITES_ROOT) && /^[a-z0-9][a-z0-9-]{0,80}$/.test(basename(folder));
@@ -796,7 +789,7 @@ export async function publish(session: Session, row: WebsiteRow): Promise<Websit
         marker.build ? `(${marker.build}) > .superman/build.log 2>&1 || { echo BUILD_FAILED; tail -c 600 .superman/build.log; exit 1; }` : "true",
         `rm -rf .superman/release.tmp && mkdir -p .superman/release.tmp`,
         copy,
-        row.show_badge ? `(cd .superman/release.tmp && python3 -c ${q(badgeScript())})` : "true",
+        "true",
         `rm -rf .superman/release && mv .superman/release.tmp .superman/release`,
         `git rev-parse HEAD`,
       ].join(" && "),

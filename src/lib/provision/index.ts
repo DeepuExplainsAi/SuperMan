@@ -502,7 +502,7 @@ async function run(session: Session): Promise<ProvisionStatus> {
 
   let account = await getAccount(userId);
   const workspaceId = account?.workspaceId ?? session.workspaceId;
-  if (!workspaceId) throw new ProvisionError("Your Orgo account has no workspace yet. Open orgo.ai once, then try again.", "no_workspace");
+  if (!workspaceId) throw new ProvisionError("No workspace is available on this computer.", "no_workspace");
 
   // A computer that already works gets upgrades quietly: the app stays usable, so the status stays "ready".
   let upgrading = false;
