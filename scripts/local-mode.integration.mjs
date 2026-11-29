@@ -102,7 +102,7 @@ try {
   } finally { await supervisor.stopSiteService('integration-site'); }
   const siteScript=join(siteFolder,'server.cjs');
   await fs.writeLocalFile(siteScript, "require('node:http').createServer((req,res)=>res.end('supervised process')).listen(Number(process.env.PORT),'127.0.0.1');");
-  const processUrl=await supervisor.startSiteService({id:'process-site',folder:siteFolder,root:siteFolder,port:4198,persistent:true,command:`"${process.execPath}" "${siteScript}"`});
+  const processUrl=await supervisor.startSiteService({id:'process-site',folder:siteFolder,root:siteFolder,port:4198,persistent:true,command:`${process.platform==='win32'?'& ':''}"${process.execPath}" "${siteScript}"`});
   assert.equal(await(await fetch(processUrl)).text(),'supervised process');
   await supervisor.stopSiteService('process-site');
   const {createServer: httpServer}=await import('node:http');
