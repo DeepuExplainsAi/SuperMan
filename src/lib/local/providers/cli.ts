@@ -130,7 +130,7 @@ export function killTree(child: ChildProcess): void {
 export function killAllCli(): void { for (const c of live) killTree(c); }
 process.once("exit", killAllCli);
 
-function start(file: string, args: string[], cwd?: string, extraEnv?: NodeJS.ProcessEnv): ChildProcess {
+function start(file: string, args: string[], cwd?: string, extraEnv?: Record<string, string>): ChildProcess {
   const spec = launchSpec(file, args);
   const child = spawn(spec.file, spec.args, { cwd, env: { ...scrubbedEnv(), ...extraEnv }, stdio: ["pipe", "pipe", "pipe"], detached: !isWin, windowsHide: true, ...spec.options });
   live.add(child);
@@ -139,7 +139,7 @@ function start(file: string, args: string[], cwd?: string, extraEnv?: NodeJS.Pro
   return child;
 }
 
-export async function capture(file: string, args: string[], opts: { timeoutMs?: number; cwd?: string; env?: NodeJS.ProcessEnv } = {}): Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }> {
+export async function capture(file: string, args: string[], opts: { timeoutMs?: number; cwd?: string; env?: Record<string, string> } = {}): Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }> {
   return new Promise((resolve) => {
     let stdout = "", stderr = "", timedOut = false;
     let child: ChildProcess;
@@ -215,7 +215,7 @@ export interface InstallJob { state: "running" | "done" | "failed"; log: string[
 const jobs = ((globalThis as { __smInstall?: Map<string, InstallJob> }).__smInstall ??= new Map());
 export const installJob = (id: CliId): InstallJob | undefined => jobs.get(id);
 
-async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args: string[]; env?: NodeJS.ProcessEnv }> {
+async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args: string[]; env?: Record<string, string> }> {
   const sys = findOnPath("npm", (process.env.PATH ?? "").split(delimiter).concat(extraDirs()));
   if (sys) return { file: sys, args: [] };
   const root = join(cliInstallDir(), "_npm");
@@ -234,7 +234,7 @@ async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args
     const r = await capture("tar", ["-xzf", tgz, "-C", root], { timeoutMs: 120_000 });
     if (r.code !== 0) throw new Error(`Could not unpack npm: ${r.stderr.slice(0, 200)}`);
   }
-  return { file: process.execPath, args: [cli], env: { ELECTRON_RUN_AS_NODE: "1" } as NodeJS.ProcessEnv };
+  return { file: process.execPath, args: [cli], env: { ELECTRON_RUN_AS_NODE: "1" } };
 }
 
 /** Download the CLI into the app's own folder (no admin rights, no global changes). */
