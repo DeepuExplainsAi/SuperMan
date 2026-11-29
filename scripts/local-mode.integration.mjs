@@ -51,7 +51,7 @@ try {
   const bundle=JSON.parse(gunzipSync(await readFile(deckPath)).toString('utf8'));assert.match(bundle.html[0],/Offline slide/);assert.match(bundle.html[0],/color: red/);
   const htmlExport=JSON.parse(await runPython([generatorHelper,'export',generatorFolder,'html']));assert.equal(htmlExport.ok,true);assert.match(await readFile(join(generatorFolder,htmlExport.path),'utf8'),/Speaker notes/);
   const {contractFor}=await mod('lib/generators/contracts');
-  const contractContext={folder:generatorFolder,helper:generatorHelper,python:process.execPath,inputs:[],localShell:'posix'};
+  const contractContext={folder:generatorFolder,helper:generatorHelper,python:process.execPath,inputs:[],localShell:process.platform==='win32'?'powershell':'posix'};
   const slideContract=contractFor('slides',undefined,contractContext);
   assert(!slideContract.includes('todo_list'));assert(!slideContract.includes('vision_analyze'));assert(slideContract.includes('web_fetch'));
   const thumbnailCommand=slideContract.match(/Visual check: run `([^`]+)`/)[1];
