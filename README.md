@@ -68,6 +68,13 @@ Default locations (override with `SUPERMAN_APP_DATA` and `SUPERMAN_WORKSPACE`):
 
 Electron uses its platform `userData` directory for application data. On Linux non-Electron configuration honors `XDG_CONFIG_HOME`. `SUPERMAN_LOCAL_MODE=1` forces local operation even if old Supabase variables are present. Local mode is otherwise on unless a remote Supabase URL is explicitly configured; `SUPERMAN_LOCAL_MODE=0` opts into the historical remote deployment. See [legacy cloud notes](docs/legacy-cloud-deployment.md), not the desktop quick start, for that mode.
 
+## Models, subscriptions, backup and updates
+
+- **Providers:** Ollama and LM Studio (local), Gemini API free tier, OpenRouter (free models flagged), OpenAI, Anthropic, and **subscription CLIs** (Claude Code, OpenAI Codex CLI, Gemini CLI, or a custom CLI). Model lists are fetched live from each provider, cached with a timestamp, and refreshed at start, when opened, on demand and daily. A saved model that disappears is flagged and replaced by the default with a notice.
+- **Subscription CLIs:** SuperMan runs the CLI you installed and logged into yourself; it never reads or stores the CLI's credentials. The CLI applies its **own** tool permissions, not SuperMan's approval gates. Provider terms differ: use only your own subscription, on your own machine. Only fake CLIs are tested in CI; real CLIs need the manual check in Settings → AI Models.
+- **Backup and restore:** Settings → AI Models → *Backup & restore* downloads one file with the database and `secrets.json`. Restore is applied at the next start and keeps the old data in `.before-restore-*`. Anyone with the file can read your saved credentials.
+- **Updates:** the desktop app can check GitHub Releases daily (toggle in Settings) and tells you when a new version exists. It does not install anything by itself; download the installer and compare `SHA256SUMS`.
+
 ## Browser, connectors, skills and transcription
 
 - **Browser:** install Chrome, Chromium or Edge, or set `SUPERMAN_BROWSER_EXECUTABLE`. The isolated app profile preserves sign-ins only when enabled in browser settings. No browser binary is fetched on startup. Use `SUPERMAN_BROWSER_HEADLESS=1` for environments without a display. Native browser actions require approval. HTTP(S) subrequests use DNS-pinned safeFetch; service workers and WebSockets are blocked in the isolated profile, so sites requiring those features may not work. The profile is separate from your personal browser.
