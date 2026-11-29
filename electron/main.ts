@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { app, desktopCapturer, BrowserWindow, screen, Menu, Tray, nativeImage, shell, ipcMain, session, dialog } from "electron";
 import { spawn, type ChildProcess } from "node:child_process";
 import { join, resolve } from "node:path";
-import { mkdirSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, unlinkSync, readFileSync } from "node:fs";
 import { brand } from "../src/config/brand";
 import { appDataDir, workspaceDir } from "../src/lib/local/paths";
 import { migrateLegacyData } from "../src/lib/local/legacy";
@@ -47,6 +47,37 @@ function autoStart(enabled: boolean): void {
     mkdirSync(join(autoFile, ".."), { recursive: true });
     writeFileSync(autoFile, `[Desktop Entry]\nType=Application\nName=${brand.name}\nExec="${process.env.APPIMAGE || process.execPath}"\nTerminal=false\nX-GNOME-Autostart-enabled=true\n`, { mode: 0o600 });
   } else if (existsSync(autoFile)) unlinkSync(autoFile);
+}
+/* Update check against GitHub Releases. Builds are unsigned, so this only notifies; the user downloads and verifies the installer. */
+const RELEASES_API = "https://api.github.com/repos/DeepuExplainsAi/SuperMan/releases/latest";
+const updatesFile = () => join(app.getPath("userData"), "updates.json");
+function updateSettings(): { enabled: boolean; notified?: string } {
+  try { return { enabled: true, ...JSON.parse(readFileSync(updatesFile(), "utf8")) }; } catch { return { enabled: true }; }
+}
+function saveUpdateSettings(patch: Partial<ReturnType<typeof updateSettings>>): void {
+  writeFileSync(updatesFile(), JSON.stringify({ ...updateSettings(), ...patch }), { mode: 0o600 });
+}
+const newer = (a: string, b: string) => { const x = a.split(".").map(Number), y = b.split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function checkForUpdates(manual: boolean): Promise<{ current: string; latest?: string; url?: string; error?: string }> {
+  const current = app.getVersion();
+  try {
+    const res = await fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) throw new Error(`GitHub returned HTTP ${res.status}`);
+    const release = await res.json() as { tag_name?: string; html_url?: string };
+    const latest = String(release.tag_name ?? "").replace(/^v/, "");
+    const url = typeof release.html_url === "string" && release.html_url.startsWith("https://github.com/") ? release.html_url : undefined;
+    if (latest && url && newer(latest, current) && (manual || updateSettings().notified !== latest)) {
+      saveUpdateSettings({ notified: latest });
+      const { response } = await dialog.showMessageBox({ type: "info", message: `${brand.name} ${latest} is available`, detail: `You have ${current}. Download it from the release page and compare the SHA256SUMS file before installing.`, buttons: ["Open release page", "Later"], defaultId: 0, cancelId: 1 });
+      if (response === 0) void shell.openExternal(url);
+    }
+    return { current, latest, url };
+  } catch (error) { return { current, error: error instanceof Error ? error.message : String(error) }; }
+}
+function startUpdateChecks(): void {
+  if (!app.isPackaged || process.env.SUPERMAN_APP_DATA) return;
+  const tick = () => { if (updateSettings().enabled) void checkForUpdates(false); };
+  setTimeout(tick, 30_000); setInterval(tick, 24 * 3600 * 1000).unref();
 }
 function updateTray(): void {
   tray.setContextMenu(Menu.buildFromTemplate([
@@ -112,6 +143,13 @@ async function ready(): Promise<void> {
     if (!trusted(event.senderFrame?.url ?? "") || typeof enabled !== "boolean") throw new Error("Invalid request");
     autoStart(enabled); updateTray(); return startsAtLogin();
   });
+  ipcMain.handle("desktop:updates", (event) => { if (!trusted(event.senderFrame?.url ?? "")) throw new Error("Untrusted frame"); return updateSettings().enabled; });
+  ipcMain.handle("desktop:set-updates", (event, enabled: unknown) => {
+    if (!trusted(event.senderFrame?.url ?? "") || typeof enabled !== "boolean") throw new Error("Invalid request");
+    saveUpdateSettings({ enabled }); return enabled;
+  });
+  ipcMain.handle("desktop:check-updates", (event) => { if (!trusted(event.senderFrame?.url ?? "")) throw new Error("Untrusted frame"); return checkForUpdates(true); });
+  startUpdateChecks();
   const icon = nativeImage.createFromPath(join(app.isPackaged ? process.resourcesPath : process.cwd(), "public", "brand", "icon.png"));
   tray = new Tray(icon.resize({ width: 22, height: 22 })); tray.setToolTip(brand.name); tray.on("click", () => openWorkspace()); updateTray();
   const marker = join(app.getPath("userData"), "desktop-initialized");

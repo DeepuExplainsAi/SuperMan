@@ -3,7 +3,7 @@ import { brand, type ModeId } from "@/config/brand";
 import { useCallback, useEffect, useState } from "react";
 import { WebTerminal } from "@/components/pages/computers/WebTerminal";
 
-type Desktop = { status(): Promise<{ autoStart: boolean; platform: string; version: string }>; setAutoStart(enabled: boolean): Promise<boolean> };
+type Desktop = { status(): Promise<{ autoStart: boolean; platform: string; version: string }>; setAutoStart(enabled: boolean): Promise<boolean>; updatesEnabled(): Promise<boolean>; setUpdatesEnabled(enabled: boolean): Promise<boolean>; checkForUpdates(): Promise<{ current: string; latest?: string; error?: string }> };
 type Entry = { id: string; name?: string; free?: boolean };
 type CliStatus = { id: string; label: string; state: "not-installed" | "not-logged-in" | "ready"; version?: string; installHint: string; canInstall: boolean; detail?: string; permissionNote: string };
 type Job = { state: "running" | "done" | "failed"; log: string[] };
@@ -32,6 +32,8 @@ export default function LocalModels() {
   const [status, setStatus] = useState("");
   const [canSkip, setCanSkip] = useState(false);
   const [autoStart, setAutoStart] = useState<boolean | null>(null);
+  const [updates, setUpdates] = useState<boolean | null>(null);
+  const [updateNote, setUpdateNote] = useState("");
   const [cli, setCli] = useState<CliStatus[]>([]);
   const [jobs, setJobs] = useState<Record<string, Job | undefined>>({});
   const [permission, setPermission] = useState("safe");
@@ -66,6 +68,7 @@ export default function LocalModels() {
       void loadModels(p, false, undefined, config.baseUrl);
     }).catch((error) => { if (!cancelled) setStatus(String(error.message)); });
     desktop()?.status().then((info) => { if (!cancelled) setAutoStart(info.autoStart); });
+    desktop()?.updatesEnabled().then((on) => { if (!cancelled) setUpdates(on); });
     void loadCli();
     return () => { cancelled = true; };
   }, [loadModels, loadCli]);
@@ -143,5 +146,10 @@ export default function LocalModels() {
     <h3 className="text-lg font-medium">Local hardware & background services</h3>
     <p>This laptop is the protected host computer. There are no VM charges or credit top-ups. Keep the application running in the system tray for scheduled automations.</p>
     {autoStart !== null && <label className="flex items-center gap-3"><input type="checkbox" checked={autoStart} onChange={async (event) => { const enabled = await desktop()?.setAutoStart(event.target.checked); if (enabled !== undefined) setAutoStart(enabled); }} />Launch automatically when computer starts</label>}
+    {updates !== null && <div className="space-y-2">
+      <label className="flex items-center gap-3"><input type="checkbox" checked={updates} onChange={async (event) => { const on = await desktop()?.setUpdatesEnabled(event.target.checked); if (on !== undefined) setUpdates(on); }} />Check GitHub Releases daily for new versions (notification only; nothing is installed automatically)</label>
+      <button className={field} onClick={async () => { setUpdateNote("Checking…"); const r = await desktop()?.checkForUpdates(); setUpdateNote(!r ? "" : r.error ? `Update check failed: ${r.error}` : r.latest && r.latest !== r.current ? `Version ${r.latest} is available.` : `You are on the latest version (${r.current}).`); }}>Check for updates now</button>
+      <p role="status">{updateNote}</p>
+    </div>}
   </section>;
 }
