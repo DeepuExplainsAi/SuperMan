@@ -8,10 +8,10 @@ Rules: no `export const dynamic|revalidate|fetchCache|runtime` (use `await conne
 - A. Attachment path fix (`isUploadPath`, `scripts/attachments-test.mjs`) - tested only in CI pending
 - B. Rename OpenMan -> SuperMan with legacy env/data migration (`src/lib/local/legacy-migration.ts`)
 - C. Subscription CLI providers: `src/lib/local/providers/{cli,cli-parsers,...}.ts`, `/api/local/providers/cli`, Settings UI; `scripts/cli-providers-test.mjs` passes locally (fake CLIs)
-- D. Live model lists: `providers/models-live.ts`, `/api/local/models` POST; `scripts/models-live-test.mjs` NOT yet run (local OOM earlier)
+- D. Live model lists: `providers/models-live.ts`, `/api/local/models` POST; `scripts/models-live-test.mjs` passes locally (mock servers)
 
 ## Current part
-E. Remove Orgo/billing/marketing code - **WIP**. Deleted: marketing pages/components, /api/billing, /api/me/orgo, /api/auth/orgo, /api/tasks/model-key, upgrade/team modals, Account/SignInSecurity/UsageBilling tabs, lib/billing. Typecheck currently has errors from dangling imports (fix with `npx tsc --noEmit -p .`; node_modules installed with `--ignore-scripts`, swap at /tmp/swapf).
+E. Remove Orgo/billing/marketing code - **WIP**. Deleted: marketing pages/components, /api/billing, /api/me/orgo, /api/auth/orgo, /api/tasks/model-key, upgrade/team modals, Account/SignInSecurity/UsageBilling tabs, lib/billing. Typecheck + eslint --max-warnings 0 are clean locally (`npx tsc --noEmit -p .`; node_modules installed with `--ignore-scripts`, swap at /tmp/swapf, npm cache /tmp/npmc).
 Still to do in E: lib/orgo (plans.ts used by cloud.ts, costs.ts, setup-gate, computers modals, docs), orgo.ai strings, `getModelKey` in `src/lib/agent/client.ts` + mode-picker, `/download` page real installers, tests referencing Orgo, offline guard for orgo.ai/supabase.co.
 
 ## Remaining parts

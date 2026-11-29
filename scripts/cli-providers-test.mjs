@@ -2,7 +2,6 @@
 // Subscription-provider tests with FAKE CLI executables (no real login, no network). Runs on Linux, macOS and Windows.
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile, chmod, readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 const win = process.platform === 'win32';

@@ -9,7 +9,7 @@ import { checkSavedModel, getModels } from "@/lib/local/providers/models-live";
 import { testModel } from "@/lib/local/providers/model-test";
 import { z } from "zod";
 
-const providerEnum = z.enum([...API_PROVIDERS, ...CLI_IDS, "none"] as [string, ...string[]]);
+const providerEnum = z.enum([...API_PROVIDERS, ...CLI_IDS, "none"]);
 const cliSchema = z.object({
   command: z.string().max(1000).optional(),
   args: z.array(z.string().max(300)).max(40).optional(),

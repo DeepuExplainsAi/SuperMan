@@ -7,14 +7,12 @@ import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
 import {
   BookIcon,
-  ChevronRightIcon,
   ChevronsUpDownIcon,
   ExternalArrowIcon,
   HelpIcon,
   HomeIcon,
   SettingsIcon,
   SignOutIcon,
-  SparkleSingleIcon,
   UserIcon,
   type IconComponent,
 } from "@/components/ui/icons";

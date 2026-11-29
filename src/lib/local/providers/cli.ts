@@ -103,7 +103,7 @@ function resolveCommand(id: CliId, cfg?: CliConfig): string | null {
 const ENV_ALLOW = /^(PATH|PATHEXT|HOME|USER|USERNAME|LOGNAME|SHELL|TERM|LANG|LANGUAGE|LC_[A-Z]+|TZ|TMPDIR|TEMP|TMP|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES(\(X86\))?|PROGRAMW6432|HOMEDRIVE|HOMEPATH|COMPUTERNAME|XDG_[A-Z_]+|HTTPS?_PROXY|NO_PROXY|ALL_PROXY|NODE_EXTRA_CA_CERTS|SSL_CERT_FILE|SSL_CERT_DIR|CLAUDE_CONFIG_DIR|CODEX_HOME|GEMINI_CLI_HOME|NO_COLOR|FORCE_COLOR)$/i;
 /** Environment for a CLI child: an allowlist, so app secrets and unrelated tokens never reach it. */
 export function scrubbedEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
+  const env = {} as NodeJS.ProcessEnv;
   for (const [k, v] of Object.entries(base)) if (v !== undefined && ENV_ALLOW.test(k)) env[k] = v;
   env.NO_COLOR = "1"; env.CI = "1";
   return env;
@@ -234,7 +234,7 @@ async function ensureNpm(log: (s: string) => void): Promise<{ file: string; args
     const r = await capture("tar", ["-xzf", tgz, "-C", root], { timeoutMs: 120_000 });
     if (r.code !== 0) throw new Error(`Could not unpack npm: ${r.stderr.slice(0, 200)}`);
   }
-  return { file: process.execPath, args: [cli], env: { ELECTRON_RUN_AS_NODE: "1" } };
+  return { file: process.execPath, args: [cli], env: { ELECTRON_RUN_AS_NODE: "1" } as NodeJS.ProcessEnv };
 }
 
 /** Download the CLI into the app's own folder (no admin rights, no global changes). */

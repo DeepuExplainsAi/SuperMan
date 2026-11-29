@@ -5,8 +5,7 @@
 /** The Settings dialog: tab list on the left, one content pane per tab on the right. Open with `useUI().open("settings", { tab })`. */
 import { useMemo, useRef, useState, type ComponentType } from "react";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { useUI } from "@/lib/ui-store";
-import { ArrowUpRight, ChevronsUpDown, CircleDashed, CircleHelp, Search } from "lucide-react";
+import { ArrowUpRight, ChevronsUpDown, CircleHelp, Search } from "lucide-react";
 import { DEFAULT_SETTINGS_TAB, SETTINGS_GROUPS, normalizeSettingsTab, type SettingsTabId } from "./nav";
 import { Avatar, cn } from "./ui";
 import { useAccount } from "./useAccount";
@@ -55,7 +54,6 @@ export function SettingsModal({ tab }: { tab?: unknown }) {
   const [query, setQuery] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   const account = useAccount();
-  const open = useUI((s) => s.open);
 
   const groups = useMemo(() => {
     const needle = query.trim().toLowerCase();

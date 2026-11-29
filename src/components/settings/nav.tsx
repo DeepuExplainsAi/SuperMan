@@ -12,11 +12,9 @@ import {
   Plug,
   Puzzle,
   Send,
-  ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
-  User,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
