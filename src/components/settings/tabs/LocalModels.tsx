@@ -34,6 +34,7 @@ export default function LocalModels() {
   const [autoStart, setAutoStart] = useState<boolean | null>(null);
   const [updates, setUpdates] = useState<boolean | null>(null);
   const [updateNote, setUpdateNote] = useState("");
+  const [backupNote, setBackupNote] = useState("");
   const [cli, setCli] = useState<CliStatus[]>([]);
   const [jobs, setJobs] = useState<Record<string, Job | undefined>>({});
   const [permission, setPermission] = useState("safe");
@@ -146,6 +147,19 @@ export default function LocalModels() {
     <h3 className="text-lg font-medium">Local hardware & background services</h3>
     <p>This laptop is the protected host computer. There are no VM charges or credit top-ups. Keep the application running in the system tray for scheduled automations.</p>
     {autoStart !== null && <label className="flex items-center gap-3"><input type="checkbox" checked={autoStart} onChange={async (event) => { const enabled = await desktop()?.setAutoStart(event.target.checked); if (enabled !== undefined) setAutoStart(enabled); }} />Launch automatically when computer starts</label>}
+    <div className="space-y-2">
+      <h3 className="text-lg font-medium">Backup & restore</h3>
+      <p>A backup holds your database and <code>secrets.json</code>. Without the original keys, saved credentials cannot be read, so keep the file private like a password.</p>
+      <a className={field + " block"} href="/api/local/backup" download>Download backup</a>
+      <label className={field + " block"}>Restore from backup…<input type="file" accept="application/json,.json" className="hidden" onChange={async (event) => {
+        const file = event.target.files?.[0]; if (!file) return;
+        const res = await fetch("/api/local/backup", { method: "POST", body: file });
+        const body = await res.json().catch(() => ({}));
+        setBackupNote(res.ok ? String(body.note) : String(body.error ?? "Restore failed"));
+        event.target.value = "";
+      }} /></label>
+      <p role="status">{backupNote}</p>
+    </div>
     {updates !== null && <div className="space-y-2">
       <label className="flex items-center gap-3"><input type="checkbox" checked={updates} onChange={async (event) => { const on = await desktop()?.setUpdatesEnabled(event.target.checked); if (on !== undefined) setUpdates(on); }} />Check GitHub Releases daily for new versions (notification only; nothing is installed automatically)</label>
       <button className={field} onClick={async () => { setUpdateNote("Checking…"); const r = await desktop()?.checkForUpdates(); setUpdateNote(!r ? "" : r.error ? `Update check failed: ${r.error}` : r.latest && r.latest !== r.current ? `Version ${r.latest} is available.` : `You are on the latest version (${r.current}).`); }}>Check for updates now</button>
