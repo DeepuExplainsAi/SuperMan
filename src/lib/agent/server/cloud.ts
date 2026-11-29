@@ -10,7 +10,6 @@ import { freemem, totalmem, cpus, loadavg } from "node:os";
 import { statfsSync } from "node:fs";
 import { workspaceDir } from "@/lib/local/paths";
 import { ComputerRequestError, listComputers, type ComputerScope } from "@/lib/orgo/computers";
-import { COMPUTER_SIZES, describeSize } from "@/lib/orgo/plans";
 import type { CloudComputer } from "@/lib/orgo/types";
 import type { OrgoComputer } from "@/lib/orgo/user-client";
 

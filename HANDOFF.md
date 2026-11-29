@@ -23,6 +23,7 @@ I. Final DoD greps + honest tested-vs-configured report; merge PR after all CI g
 
 ## Changes to earlier parts
 (none yet)
+- WIP commit 02f7fe7 deleted `src/lib/voice/guest.ts` by mistake (still imported by voice/http.ts, meetings.ts); restored in the next commit. Lesson: grep for `./name` imports, not only `lib/name`.
 
 ## Known issues
 - Local VM: 482MB RAM, 2GB disk: builds only in CI. CI: first run's installers were cancelled; mac log showed a hardenedRuntime/entitlements message. Not diagnosed; check latest `gh run list --branch superman-finish`.
