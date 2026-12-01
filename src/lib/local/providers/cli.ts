@@ -427,7 +427,8 @@ export async function runCli(o: CliRunOptions): Promise<string> {
     // Antigravity exits 0 with the reason on stderr and no answer on stdout (verified v1.5.20); never report that as success.
     if (!failed && def?.failsOnStderr && !(state.final ?? "").trim() && stderr.trim()) failed = stderr;
     if (failed) { const c = classifyFailure(failed); throw Object.assign(new Error(c.code === "not_logged_in" ? c.message : failed.trim().slice(-1500)), { code: c.code }); }
-    return state.final ?? "";
+    // Plain-text CLIs stream line by line with a "\n" after each line; the final answer drops the last one.
+    return format === "text" ? (state.final ?? "").replace(/\r?\n$/, "") : state.final ?? "";
   } finally { release(); }
 }
 

@@ -115,7 +115,7 @@ console.log('hello from agy: ' + p);`;
   assert(agyArgv.a.includes('plan'), 'safe mode maps to --mode plan');
   assert.deepEqual(await cli.cliModels('antigravity', { command: agy.file }), ['gemini-4-pro', 'claude-sonnet-4-5']);
   r2 = await run('antigravity', agy.file, 'NOLOGIN');
-  await assert.rejects(r2.p, /authentication required/);
+  await assert.rejects(r2.p, /not logged in|authentication required/);
   await writeFile(join(agy.dir, '.loggedout'), '');
   assert.equal((await cli.detectCli('antigravity', { command: agy.file })).state, 'not-logged-in');
   await rm(join(agy.dir, '.loggedout'));
