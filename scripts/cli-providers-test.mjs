@@ -84,6 +84,42 @@ try {
   const total = r.events.filter((e) => e.event === 'message.delta').reduce((n, e) => n + String(e.data.delta).length, 0); assert(total < 5 * 1024 * 1024 + 100, `capped (${total})`);
   assert(r.events.some((e) => /truncated/.test(String(e.data.delta))));
   console.log('PASS huge output capped');
+  // Antigravity CLI (Google's replacement for Gemini CLI): prompt rides on -p=, stderr-only failures are errors,
+  // and `agy models` is the only login check the CLI offers (it exits 0 even when signed out).
+  const agyJs = String.raw`
+const fs = require('fs'), path = require('path');
+const a = process.argv.slice(2), dir = __dirname;
+if (a[0] === '--version') { console.log('1.5.20-fake'); process.exit(0); }
+if (a[0] === 'models') {
+  if (fs.existsSync(path.join(dir, '.loggedout'))) { console.log('Fetching available models...'); console.error('Error: Please sign in to view available models. Launch the CLI without arguments to sign in.'); process.exit(0); }
+  console.log('gemini-4-pro\nclaude-sonnet-4-5'); process.exit(0);
+}
+const p = (a.find((x) => x.startsWith('-p=')) || '').slice(3);
+fs.writeFileSync(path.join(dir, 'argv.json'), JSON.stringify({ a }));
+if (fs.existsSync(path.join(dir, '.loggedout')) || p.includes('NOLOGIN')) { console.error("Error: authentication required. Run 'agy' to log in, then retry."); process.exit(0); }
+console.log('hello from agy: ' + p);`;
+  const agy = await fake('antigravity');
+  await writeFile(join(agy.dir, 'fake.js'), agyJs);
+  await writeFile(agy.file, win ? `@echo off\r\n"${process.execPath}" "%~dp0fake.js" %*\r\n` : `#!/bin/sh\nexec "${process.execPath}" "$(dirname "$0")/fake.js" "$@"\n`);
+  if (!win) await chmod(agy.file, 0o755);
+  const agyStatus = await cli.detectCli('antigravity', { command: agy.file });
+  assert.equal(agyStatus.version, '1.5.20-fake'); assert.equal(agyStatus.state, 'ready');
+  assert.deepEqual(agyStatus.efforts, ['low', 'medium', 'high', 'xhigh', 'max']);
+  assert.match(cli.CLI_DEFS['gemini-cli'].notice.text, /18 June 2026/);
+  assert.equal(cli.CLI_DEFS['gemini-cli'].notice.successor, 'antigravity');
+  let r2 = await run('antigravity', agy.file, 'STREAMX', { cfg: { effort: 'xhigh' } });
+  assert.equal(await r2.p, 'hello from agy: STREAMX');
+  const agyArgv = JSON.parse(await readFile(join(agy.dir, 'argv.json'), 'utf8'));
+  assert(agyArgv.a.some((x) => x === '-p=STREAMX'), 'prompt is the value of -p= (this CLI has no stdin mode)');
+  assert(agyArgv.a.includes('--effort') && agyArgv.a.includes('xhigh'));
+  assert(agyArgv.a.includes('plan'), 'safe mode maps to --mode plan');
+  assert.deepEqual(await cli.cliModels('antigravity', { command: agy.file }), ['gemini-4-pro', 'claude-sonnet-4-5']);
+  r2 = await run('antigravity', agy.file, 'NOLOGIN');
+  await assert.rejects(r2.p, /authentication required/);
+  await writeFile(join(agy.dir, '.loggedout'), '');
+  assert.equal((await cli.detectCli('antigravity', { command: agy.file })).state, 'not-logged-in');
+  await rm(join(agy.dir, '.loggedout'));
+  console.log('PASS antigravity: detect, effort/argv, models, stderr-only failure');
   // not installed
   assert.equal((await cli.detectCli('claude-code', { command: join(root, 'nope') })).state, 'not-installed');
   await assert.rejects((await run('codex', join(root, 'nope'), 'x')).p, /not installed/);

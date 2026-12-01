@@ -7,6 +7,7 @@
 export const FALLBACK_MODELS: Record<string, string[]> = {
   "claude-code": ["sonnet", "opus", "haiku"],
   codex: [],
+  antigravity: [],
   "gemini-cli": ["auto"],
   openai: [],
   anthropic: [],

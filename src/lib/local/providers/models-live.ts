@@ -89,15 +89,16 @@ async function writeCache(key: string, entry: Cache[string]): Promise<void> { aw
 export async function getModels(input: FetchInput & { refresh?: boolean; now?: number }): Promise<ModelList> {
   const now = input.now ?? Date.now();
   const key = cacheKey(input.provider, input.baseUrl);
-  const cached = (await readCache())[key];
+  // A cached empty list (written by older builds) is not a model list; fetch again instead of serving it.
+  const stored = (await readCache())[key];
+  const cached = stored && stored.models.length ? stored : undefined;
   if (cached && !input.refresh && now - cached.fetchedAt < MODEL_TTL_MS) return { provider: input.provider, models: cached.models, fetchedAt: cached.fetchedAt, source: "cache" };
   try {
     const models = await fetchLiveModels(input);
-    if (models.length || !FALLBACK_MODELS[input.provider]?.length) {
-      await writeCache(key, { models, fetchedAt: now });
-      return { provider: input.provider, models, fetchedAt: now, source: "live" };
-    }
-    throw new Error("The provider returned no models.");
+    // An empty answer is never cached or reported as "live": a signed-out CLI or an empty provider is not a model list.
+    if (!models.length) throw new Error("The provider returned no models.");
+    await writeCache(key, { models, fetchedAt: now });
+    return { provider: input.provider, models, fetchedAt: now, source: "live" };
   } catch (e) {
     const error = e instanceof Error ? e.message : "Could not load models.";
     if (cached) return { provider: input.provider, models: cached.models, fetchedAt: cached.fetchedAt, source: "cache", error };

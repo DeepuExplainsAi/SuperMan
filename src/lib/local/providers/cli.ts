@@ -15,10 +15,13 @@ import { delimiter, join } from "node:path";
 import { appDataDir } from "../paths";
 import { classifyFailure, newParseState, parseGenericLine, parseJsonLine, type Dialect, type Draft } from "./cli-parsers";
 
-export type CliId = "claude-code" | "codex" | "gemini-cli" | "custom-cli";
-export const CLI_IDS: CliId[] = ["claude-code", "codex", "gemini-cli", "custom-cli"];
+export type CliId = "claude-code" | "codex" | "antigravity" | "gemini-cli" | "custom-cli";
+export const CLI_IDS: CliId[] = ["claude-code", "codex", "antigravity", "gemini-cli", "custom-cli"];
 export type CliPermission = "safe" | "edits" | "full";
 export type CliFormat = "text" | "json-lines" | "stream-json";
+/** Antigravity CLI's own reasoning-effort values (verified from `agy --help`: low|medium|high|xhigh|max). */
+export type CliEffort = "low" | "medium" | "high" | "xhigh" | "max";
+export const CLI_EFFORTS: CliEffort[] = ["low", "medium", "high", "xhigh", "max"];
 export interface CliConfig {
   /** Absolute path to the executable (optional for built-ins; required for custom). */
   command?: string;
@@ -26,9 +29,18 @@ export interface CliConfig {
   args?: string[];
   format?: CliFormat;
   permission?: CliPermission;
+  /** Antigravity CLI only: passed as `--effort`; the CLI rejects values outside its own list. */
+  effort?: CliEffort;
   timeoutSec?: number;
 }
 export const isCliProvider = (p: string): p is CliId => (CLI_IDS as string[]).includes(p);
+
+export interface CliNotice {
+  text: string;
+  url: string;
+  /** The provider that replaces this one. */
+  successor?: CliId;
+}
 
 interface CliDef {
   id: CliId;
@@ -38,11 +50,24 @@ interface CliDef {
   dialect?: Dialect;
   /** Official install command, shown as a hint. */
   installHint: string;
+  /** Official download page, when the CLI is not an npm package. */
+  downloadUrl?: string;
   versionArgs: string[];
   statusArgs?: string[];
   loginArgs: string[];
   modelsArgs?: string[];
-  run(model: string | undefined, permission: CliPermission): string[];
+  /** Output format override; defaults to stream-json (the streaming parsers). */
+  format?: CliFormat;
+  /**
+   * The CLI only accepts its prompt as a flag value (Antigravity CLI: `-p=<prompt>`), never on stdin. The prompt is
+   * then visible in this machine's process list for the length of the run; the UI says so next to the provider.
+   */
+  promptInArgv?: boolean;
+  /** The CLI reports failures on stderr and still exits 0, so empty output plus stderr is an error. */
+  failsOnStderr?: boolean;
+  /** A provider-level warning shown in the UI (for example a retired sign-in). */
+  notice?: CliNotice;
+  run(model: string | undefined, permission: CliPermission, cfg?: CliConfig): string[];
 }
 
 const MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,120}$/;
@@ -67,8 +92,24 @@ export const CLI_DEFS: Record<Exclude<CliId, "custom-cli">, CliDef> = {
     id: "gemini-cli", label: "Gemini CLI", bin: "gemini", pkg: "@google/gemini-cli", dialect: "gemini",
     installHint: "npm install -g @google/gemini-cli",
     versionArgs: ["--version"], loginArgs: [], modelsArgs: ["--list-models"],
+    notice: {
+      text: "Google stopped serving Gemini CLI sign-ins for individual, Google AI Pro and Google AI Ultra accounts on 18 June 2026. An installed CLI still runs, but its own login is refused: move to Antigravity.",
+      url: "https://antigravity.google/docs/gcli-migration",
+      successor: "antigravity",
+    },
     run: (m, p) => ["-p", "Follow the instructions given on stdin.", "-o", "stream-json", "--skip-trust",
       "--approval-mode", { safe: "plan", edits: "auto_edit", full: "yolo" }[p], ...model(m)],
+  },
+  // Google's replacement for Gemini CLI (the Antigravity family). Flags below are from `agy --help` (v1.5.20).
+  antigravity: {
+    id: "antigravity", label: "Antigravity CLI (Google)", bin: "agy", dialect: "gemini", format: "text",
+    promptInArgv: true, failsOnStderr: true,
+    installHint: "macOS/Linux: curl -fsSL antigravity.google/cli/install.sh | bash · Windows: irm antigravity.google/cli/install.ps1 | iex",
+    downloadUrl: "https://antigravity.google/download",
+    versionArgs: ["--version"], loginArgs: [], modelsArgs: ["models"],
+    // Prompt last: the CLI warns when flags follow a prompt flag. `-p=<prompt>` is the form it asks for.
+    run: (m, p, cfg) => [...model(m), "--mode", { safe: "plan", edits: "accept-edits", full: "auto" }[p],
+      ...(cfg?.effort ? ["--effort", cfg.effort] : []), "--output-format", "text", "-p={prompt}"],
   },
 };
 
@@ -158,7 +199,9 @@ export async function capture(file: string, args: string[], opts: { timeoutMs?: 
 export type CliState = "not-installed" | "not-logged-in" | "ready";
 export interface CliStatus {
   id: CliId; label: string; state: CliState; path?: string; version?: string; installHint: string; canInstall: boolean;
-  detail?: string; permissionNote: string; loginCommand?: string;
+  detail?: string; permissionNote: string; loginCommand?: string; notice?: CliNotice; downloadUrl?: string;
+  /** Effort values the CLI itself accepts (`azy --help`); empty when it has no such flag. */
+  efforts?: CliEffort[];
 }
 const PERMISSION_NOTE = "This CLI runs with its OWN tool permissions, not SuperMan approval gates. Default: the CLI's most restrictive mode (read-only/plan).";
 
@@ -167,15 +210,53 @@ function geminiHasLogin(): boolean {
   return existsSync(join(dir, "oauth_creds.json")); // existence only; the file is never opened
 }
 
+/**
+ * Antigravity has no `login status` subcommand and exits 0 even when signed out (verified against v1.5.20): the only
+ * check it offers is `agy models`, which answers "Please sign in…" until the CLI has a login.
+ */
+async function antigravityLogin(path: string): Promise<{ loggedIn: boolean; detail?: string; models?: string[] }> {
+  const r = await capture(path, ["models"], { timeoutMs: 30_000 });
+  const text = `${r.stdout}\n${r.stderr}`;
+  if (/sign ?in|authentication|log ?in/i.test(text) && !r.stdout.trim().startsWith("[")) {
+    return { loggedIn: false, detail: "Run the CLI once (Login) and finish its browser sign-in; then press Re-check." };
+  }
+  if (r.code !== 0) return { loggedIn: false, detail: "The CLI answered, but `agy models` failed." };
+  return { loggedIn: true, models: parseAntigravityModels(r.stdout) };
+}
+
+/** `agy models` output is parsed defensively: it is only read when the CLI is signed in, and unknown shapes yield []. */
+function parseAntigravityModels(stdout: string): string[] {
+  if (!stdout.trim()) return [];
+  try {
+    const parsed: unknown = JSON.parse(stdout);
+    const list = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === "object" ? (parsed as { models?: unknown }).models : undefined);
+    if (Array.isArray(list)) return list.map((m) => (typeof m === "string" ? m : typeof (m as { id?: unknown })?.id === "string" ? String((m as { id: string }).id) : "")).filter(Boolean);
+  } catch { /* not JSON: fall through to lines */ }
+  const ids = new Set<string>();
+  for (const line of stdout.split(/\r?\n/)) {
+    const hit = /^\s*([A-Za-z0-9][\w.:/-]{1,80})(?:\s|$)/.exec(line);
+    if (hit && !/^(fetching|error|available|models?)$/i.test(hit[1])) ids.add(hit[1]);
+  }
+  return [...ids];
+}
+
 export async function detectCli(id: CliId, cfg?: CliConfig): Promise<CliStatus> {
   const def = id === "custom-cli" ? null : CLI_DEFS[id];
-  const base = { id, label: def?.label ?? "Custom CLI", installHint: def?.installHint ?? "Point to any executable that reads a prompt on stdin.", canInstall: Boolean(def?.pkg), permissionNote: PERMISSION_NOTE };
+  const base = { id, label: def?.label ?? "Custom CLI", installHint: def?.installHint ?? "Point to any executable that reads a prompt on stdin.", canInstall: Boolean(def?.pkg), permissionNote: PERMISSION_NOTE,
+    ...(def?.notice ? { notice: def.notice } : {}), ...(def?.downloadUrl ? { downloadUrl: def.downloadUrl } : {}),
+    ...(id === "antigravity" ? { efforts: CLI_EFFORTS } : {}) };
   const path = resolveCommand(id, cfg);
   if (!path) return { ...base, state: "not-installed" };
   if (!def) return { ...base, state: "ready", path, detail: "Login is managed by that program." };
   const v = await capture(path, def.versionArgs);
   if (v.code !== 0) return { ...base, state: "not-installed", path, detail: "Found, but `--version` failed." };
   const version = v.stdout.trim().split(/\r?\n/)[0]?.slice(0, 80);
+  if (id === "antigravity") {
+    const agy = await antigravityLogin(path);
+    const loginCommand = [def.bin, ...def.loginArgs].join(" ").trim();
+    return { ...base, state: agy.loggedIn ? "ready" : "not-logged-in", path, version, loginCommand,
+      detail: agy.detail ?? (agy.models?.length ? "Login detected from `agy models`." : undefined) };
+  }
   let loggedIn: boolean;
   if (def.statusArgs) loggedIn = (await capture(path, def.statusArgs)).code === 0;
   else loggedIn = geminiHasLogin();
@@ -199,8 +280,15 @@ export async function cliModels(id: CliId, cfg?: CliConfig): Promise<string[]> {
   if (id === "custom-cli") return [];
   const def = CLI_DEFS[id];
   const path = resolveCommand(id, cfg);
-  if (!path || !def.modelsArgs) return [];
+  // A missing binary is a reason, not an empty list: the UI shows it instead of pretending the provider has no models.
+  if (!path) throw new Error(`${def.label} is not installed.`);
+  if (!def.modelsArgs) return [];
   const r = await capture(path, def.modelsArgs, { timeoutMs: 30_000 });
+  if (id === "antigravity") {
+    const out = `${r.stdout}\n${r.stderr}`;
+    if (/sign ?in|authentication required/i.test(out)) throw new Error("Sign in to the Antigravity CLI first: press Login and finish its browser sign-in.");
+    return parseAntigravityModels(r.stdout);
+  }
   if (r.code !== 0) throw new Error(r.stderr.trim().slice(0, 300) || "The CLI could not list models.");
   if (id === "codex") {
     const j = JSON.parse(r.stdout) as { models?: { slug?: string; visibility?: string }[] };
@@ -288,8 +376,10 @@ export async function runCli(o: CliRunOptions): Promise<string> {
   if (!path) throw new Error(`${o.id === "custom-cli" ? "The custom CLI" : CLI_DEFS[o.id].label} is not installed. Open Settings → AI Models & Providers → Subscriptions.`);
   const permission: CliPermission = o.readOnly ? "safe" : o.cfg?.permission ?? "safe";
   const def = o.id === "custom-cli" ? null : CLI_DEFS[o.id];
-  const format: CliFormat = def ? "stream-json" : o.cfg?.format ?? "text";
-  const args = def ? def.run(o.model, permission) : (o.cfg?.args ?? []).map((a) => a.replace("{model}", o.model && MODEL_RE.test(o.model) ? o.model : ""));
+  const format: CliFormat = def ? def.format ?? "stream-json" : o.cfg?.format ?? "text";
+  const args = (def ? def.run(o.model, permission, o.cfg) : (o.cfg?.args ?? []).map((a) => a.replace("{model}", o.model && MODEL_RE.test(o.model) ? o.model : "")))
+    // Only providers that require it (Antigravity) receive the prompt in argv; everything else gets it on stdin.
+    .map((a) => a.replace("{prompt}", def?.promptInArgv ? o.prompt : ""));
   const release = await slot(o.signal);
   try {
     o.signal.throwIfAborted();
@@ -327,13 +417,15 @@ export async function runCli(o: CliRunOptions): Promise<string> {
         if (buf.length > MAX_LINE) { buf = ""; skipping = true; }
       });
       child.stdin!.on("error", () => undefined);
-      child.stdin!.end(o.prompt);
+      child.stdin!.end(def?.promptInArgv ? "" : o.prompt);
       child.on("close", resolve);
     }).finally(() => { clearTimeout(timer); o.signal.removeEventListener("abort", onAbort); });
     if (buf.trim() && !skipping) line(buf);
     o.signal.throwIfAborted();
     if (timedOut) throw new Error(`The CLI timed out after ${o.cfg?.timeoutSec ?? 1800}s and was stopped.`);
-    const failed = state.error ?? (code === 0 || (def && state.done) ? undefined : stderr || `The CLI exited with code ${code}.`);
+    let failed = state.error ?? (code === 0 || (def && state.done) ? undefined : stderr || `The CLI exited with code ${code}.`);
+    // Antigravity exits 0 with the reason on stderr and no answer on stdout (verified v1.5.20); never report that as success.
+    if (!failed && def?.failsOnStderr && !(state.final ?? "").trim() && stderr.trim()) failed = stderr;
     if (failed) { const c = classifyFailure(failed); throw Object.assign(new Error(c.code === "not_logged_in" ? c.message : failed.trim().slice(-1500)), { code: c.code }); }
     return state.final ?? "";
   } finally { release(); }

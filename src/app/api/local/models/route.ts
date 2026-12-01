@@ -15,6 +15,8 @@ const cliSchema = z.object({
   args: z.array(z.string().max(300)).max(40).optional(),
   format: z.enum(["text", "json-lines", "stream-json"]).optional(),
   permission: z.enum(["safe", "edits", "full"]).optional(),
+  /** Antigravity CLI only; its own list from `agy --help`. */
+  effort: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
   timeoutSec: z.number().int().min(10).max(24 * 3600).optional(),
 }).optional();
 const configSchema = z.object({
