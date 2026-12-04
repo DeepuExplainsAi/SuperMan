@@ -97,7 +97,7 @@ jobs:
       - name: Packaged runtime and GUI checks (Windows)
         if: matrix.platform == 'win'
         run: node scripts/ci-command.mjs node scripts/packaged-runtime-smoke.mjs --arch ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.package.outcome == 'success'
         with:
           name: installers-${{ matrix.platform }}-${{ matrix.arch }}
